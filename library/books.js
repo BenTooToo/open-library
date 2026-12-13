@@ -1,180 +1,238 @@
 /*
  * 本2兔的书房 · 书籍数据 / Book data / Données des livres
  * ------------------------------------------------------------
- * 加一本书：复制下面任意一个 { ... } 块，改内容，放进 BOOKS 数组即可。
+ * 加一本书：复制下面任意一个 { ... } 块，改内容，放进 LIBRARY_BOOKS 数组即可。
  * 每个文字字段都有 zh / en / fr 三个版本；缺了某种语言会自动退回中文。
  *
  * 字段说明：
- *   id        唯一英文标识，用于链接（例如 #neuromancer 直接打开这本书）
- *   sample    true = 示例条目（页面上会显示“示例”标记），写好真实内容后删掉这一行
- *   color     书脊颜色（柔和一点的颜色和书房更搭，例如 #d9694f #8fae8b #e2b54a #5f9a92 #6d8db5）
- *   height    书高（0.75 ~ 1，书架上会高低错落）
- *   书会按顺序摆到书架的格子里；书越多，每格放得越满
- *   thick     书脊厚度（约 34 ~ 64，越大越厚）
+ *   id        唯一英文标识，用于链接（例如 library.html#animal-farm 直接打开这本书）
+ *   status    "read" 读过 / "toread" 想读
+ *   color     书皮颜色（文艺复兴色系更搭：#9e3b2f 茜红、#2f4b7c 群青、#4f7f6e 铜绿、#c8963e 赭黄、#6e2a35 酒红、#34385e 靛蓝、#6f7440 橄榄）
+ *   height    书高（0.75 ~ 1）
+ *   thick     书脊厚度（约 34 ~ 64）
  *   title / author / summary / note / review   书名 / 作者 / 一句话简介 / 本2兔写道 / 详细评价
  *   review    可以写多段，段落之间空一行（\n\n）
- *   resources 资源列表：label 是按钮文字，url 是链接
+ *   resources 资源列表：{ label: {zh,en,fr}, url }，只放可以公开分享的链接
+ *   书在书架上的顺序就是这里的顺序；访客拖动书只改变他们自己浏览器里的摆放。
+ *
+ * note / review 可选：留空时书卡上不显示这两栏。
  */
 
 window.LIBRARY_CONFIG = {
   owner: { zh: "本2兔", en: "本2兔", fr: "本2兔" },
-  homeUrl: "index.html",     // 独立使用时“返回主页”的地址（主页内由目录栏负责导航）
-  defaultLang: "zh"          // zh | en | fr
+  homeUrl: "index.html",
+  defaultLang: "zh"
 };
 
 window.LIBRARY_BOOKS = [
   {
-    id: "neuromancer",
-    sample: true,
-    color: "#5f9a92",
-    height: 0.94,
-    thick: 52,
-    title:   { zh: "神经漫游者", en: "Neuromancer", fr: "Neuromancien" },
-    author:  { zh: "威廉·吉布森", en: "William Gibson", fr: "William Gibson" },
+    id: "to-live", status: "read", color: "#9e3b2f", height: 0.86, thick: 40,
+    title:  { zh: "活着", en: "To Live", fr: "Vivre !" },
+    author: { zh: "余华", en: "Yu Hua", fr: "Yu Hua" },
     summary: {
-      zh: "一个被废掉的黑客接下最后一单，潜入赛博空间，撞上一个想要挣脱枷锁的人工智能。",
-      en: "A burned-out hacker takes one last job into cyberspace and runs into an AI that wants to break its chains.",
-      fr: "Un hacker déchu accepte un dernier contrat dans le cyberespace et croise une IA qui veut briser ses chaînes."
+      zh: "福贵的一生从富家少爷跌到一无所有，身边的人一个个离开，他还是活了下来。",
+      en: "Fugui falls from rich young master to nothing, loses everyone around him one by one, and keeps on living.",
+      fr: "Fugui passe de fils de riche à plus rien, perd un à un tous les siens, et continue de vivre."
     },
-    note: {
-      zh: "（示例）在这里写一句你的短评。",
-      en: "(Sample) Write your one-line take here.",
-      fr: "(Exemple) Écris ici ton avis en une phrase."
-    },
-    review: {
-      zh: "（示例）这里是详细评价。可以写为什么喜欢这本书、印象最深的段落、适合谁读。\n\n段落之间空一行，就会显示成新的一段。",
-      en: "(Sample) Your full review goes here: why you love it, the passage that stuck, who should read it.\n\nLeave a blank line between paragraphs.",
-      fr: "(Exemple) Ta critique détaillée ici : pourquoi tu l'aimes, le passage marquant, à qui le conseiller.\n\nLaisse une ligne vide entre les paragraphes."
-    },
-    resources: [
-      { label: { zh: "示例链接", en: "Sample link", fr: "Lien d'exemple" }, url: "#" }
-    ]
+    resources: []
   },
   {
-    id: "three-body",
-    sample: true,
-    color: "#d9694f",
-    height: 1,
-    thick: 60,
-    title:   { zh: "三体", en: "The Three-Body Problem", fr: "Le Problème à trois corps" },
-    author:  { zh: "刘慈欣", en: "Liu Cixin", fr: "Liu Cixin" },
+    id: "brothers", status: "read", color: "#c8963e", height: 0.95, thick: 60,
+    title:  { zh: "兄弟", en: "Brothers", fr: "Brothers" },
+    author: { zh: "余华", en: "Yu Hua", fr: "Yu Hua" },
+    summary: {
+      zh: "李光头和宋钢两兄弟，从文革的荒谬一路走到改革开放后的“繁华富贵”。",
+      en: "Two stepbrothers, Baldy Li and Song Gang, live from the absurdity of the Cultural Revolution into the boom years that followed.",
+      fr: "Deux demi-frères, Li le Chauve et Song Gang, traversent l'absurdité de la Révolution culturelle puis la ruée vers la richesse."
+    },
+    resources: []
+  },
+  {
+    id: "fate", status: "read", color: "#4f7f6e", height: 0.88, thick: 46,
+    title:  { zh: "命运", en: "Fate", fr: "Le Destin" },
+    author: { zh: "蔡崇达", en: "Cai Chongda", fr: "Cai Chongda" },
+    summary: {
+      zh: "一位九十九岁的阿太讲自己的一辈子，也讲她认识的人的一辈子。",
+      en: "A ninety-nine-year-old great-grandmother tells her life, and the lives of everyone she knew.",
+      fr: "Une arrière-grand-mère de quatre-vingt-dix-neuf ans raconte sa vie, et celle de tous ceux qu'elle a connus."
+    },
+    resources: []
+  },
+  {
+    id: "skin", status: "read", color: "#6e2a35", height: 0.82, thick: 38,
+    title:  { zh: "皮囊", en: "Skin", fr: "Peau" },
+    author: { zh: "蔡崇达", en: "Cai Chongda", fr: "Cai Chongda" },
+    summary: {
+      zh: "一组写故乡、家人和自己的散文，每一章是一个独立却彼此牵连的故事。",
+      en: "Essays about a hometown, a family and the author himself, each chapter its own story yet all linked.",
+      fr: "Des récits sur une ville natale, une famille et l'auteur lui-même, chaque chapitre indépendant mais tous liés."
+    },
+    resources: []
+  },
+  {
+    id: "animal-farm", status: "read", color: "#6f7440", height: 0.78, thick: 34,
+    title:  { zh: "动物农场", en: "Animal Farm", fr: "La Ferme des animaux" },
+    author: { zh: "乔治·奥威尔", en: "George Orwell", fr: "George Orwell" },
+    summary: {
+      zh: "农场的动物赶走了人类，猪却慢慢变成了新的主人。",
+      en: "The animals drive out the farmer, and the pigs slowly become the new masters.",
+      fr: "Les animaux chassent le fermier, et les cochons deviennent peu à peu les nouveaux maîtres."
+    },
+    resources: []
+  },
+  {
+    id: "amusing-ourselves", status: "read", color: "#2f4b7c", height: 0.9, thick: 44,
+    title:  { zh: "娱乐至死", en: "Amusing Ourselves to Death", fr: "Se distraire à en mourir" },
+    author: { zh: "尼尔·波兹曼", en: "Neil Postman", fr: "Neil Postman" },
+    summary: {
+      zh: "从印刷时代到电视时代，媒介如何改变了人们思考和讨论公共事务的方式。",
+      en: "How the move from print to television changed the way people think and talk about public life.",
+      fr: "Comment le passage de l'imprimé à la télévision a changé notre façon de penser et de débattre."
+    },
+    resources: []
+  },
+  {
+    id: "the-wall", status: "read", color: "#4f7f6e", height: 0.84, thick: 42,
+    title:  { zh: "隐墙", en: "The Wall", fr: "Le Mur invisible" },
+    author: { zh: "玛尔伦·豪斯霍费尔", en: "Marlen Haushofer", fr: "Marlen Haushofer" },
+    summary: {
+      zh: "一个女人醒来，发现自己被一道看不见的墙与世界隔开，只剩下动物和山林。",
+      en: "A woman wakes to find an invisible wall cutting her off from the world, alone with a few animals in the mountains.",
+      fr: "Une femme découvre qu'un mur invisible la sépare du monde ; il ne lui reste que quelques animaux et la montagne."
+    },
+    resources: []
+  },
+  {
+    id: "twenty-thousand-leagues", status: "read", color: "#34385e", height: 0.92, thick: 52,
+    title:  { zh: "海底两万里", en: "Twenty Thousand Leagues Under the Seas", fr: "Vingt mille lieues sous les mers" },
+    author: { zh: "儒勒·凡尔纳", en: "Jules Verne", fr: "Jules Verne" },
+    summary: {
+      zh: "一位博物学家被困在尼摩船长的潜艇鹦鹉螺号上，环游海底世界。",
+      en: "A naturalist is held aboard Captain Nemo's submarine, the Nautilus, and travels the world beneath the sea.",
+      fr: "Un naturaliste, retenu à bord du Nautilus du capitaine Nemo, parcourt le monde sous-marin."
+    },
+    resources: []
+  },
+  {
+    id: "americain-en-france", status: "read", color: "#2f4b7c", height: 0.8, thick: 36,
+    title:  { zh: "一个美国人在法国的惊险奇遇", en: "The Hectic Misadventures of an American in France", fr: "Les Trépidantes Mésaventures d'un Américain en France" },
+    author: { zh: "塞巴斯蒂安·马克斯", en: "Sebastian Marx", fr: "Sebastian Marx" },
+    summary: {
+      zh: "一位纽约出生的脱口秀演员搬到巴黎，用法语从头开始生活和讲笑话。",
+      en: "A New York-born stand-up comedian moves to Paris and starts his life, and his jokes, over in French.",
+      fr: "Un humoriste new-yorkais s'installe à Paris et recommence sa vie, et ses blagues, en français."
+    },
+    resources: []
+  },
+  {
+    id: "connaissance-de-la-vie", status: "read", color: "#e1d3b4", height: 0.86, thick: 40,
+    title:  { zh: "生命的认识", en: "Knowledge of Life", fr: "La Connaissance de la vie" },
+    author: { zh: "乔治·康吉莱姆", en: "Georges Canguilhem", fr: "Georges Canguilhem" },
+    summary: {
+      zh: "一位哲学家追问：科学的分析与测量，能在多大程度上理解“活着”这件事。",
+      en: "A philosopher asks how far scientific analysis and measurement can really understand what it is to be alive.",
+      fr: "Un philosophe demande jusqu'où l'analyse et la mesure scientifiques peuvent comprendre le vivant."
+    },
+    resources: []
+  },
+  {
+    id: "jewish-business", status: "read", color: "#c8963e", height: 0.8, thick: 38,
+    title:  { zh: "犹太商法", en: "The Jewish Way of Business", fr: "Le Commerce à la juive" },
+    author: { zh: "藤田田 著 · 李春祥 编译", en: "Den Fujita, ed. Li Chunxiang", fr: "Den Fujita, éd. Li Chunxiang" },
+    summary: {
+      zh: "日本麦当劳创始人眼中的犹太人：他们的历史、时间观、金钱观、教育观和经商之道。",
+      en: "The founder of McDonald's Japan on Jewish history, and attitudes to time, money, education and trade.",
+      fr: "Le fondateur de McDonald's Japon sur l'histoire juive et le rapport au temps, à l'argent, à l'éducation et au commerce."
+    },
+    resources: []
+  },
+
+  /* ---------- 想读 / To read / À lire ---------- */
+  {
+    id: "three-body", status: "toread", color: "#34385e", height: 0.96, thick: 56,
+    title:  { zh: "三体", en: "The Three-Body Problem", fr: "Le Problème à trois corps" },
+    author: { zh: "刘慈欣", en: "Liu Cixin", fr: "Liu Cixin" },
     summary: {
       zh: "一次跨越光年的回应，让人类第一次直面宇宙的黑暗森林。",
       en: "A reply across light-years forces humanity to face the dark forest of the universe.",
       fr: "Une réponse venue d'années-lumière confronte l'humanité à la forêt sombre de l'univers."
     },
-    note: {
-      zh: "（示例）在这里写一句你的短评。",
-      en: "(Sample) Write your one-line take here.",
-      fr: "(Exemple) Écris ici ton avis en une phrase."
-    },
-    review: {
-      zh: "（示例）这里是详细评价。",
-      en: "(Sample) Your full review goes here.",
-      fr: "(Exemple) Ta critique détaillée ici."
+    resources: []
+  },
+  {
+    id: "thinking-fast-slow", status: "toread", color: "#9e3b2f", height: 0.93, thick: 58,
+    title:  { zh: "思考，快与慢", en: "Thinking, Fast and Slow", fr: "Système 1 / Système 2" },
+    author: { zh: "丹尼尔·卡尼曼", en: "Daniel Kahneman", fr: "Daniel Kahneman" },
+    summary: {
+      zh: "大脑里有快而直觉的系统一和慢而审慎的系统二，我们的许多判断错误都来自它们之间。",
+      en: "A fast, intuitive System 1 and a slow, deliberate System 2, and the errors of judgement that live between them.",
+      fr: "Un Système 1 rapide et intuitif, un Système 2 lent et réfléchi, et les erreurs de jugement qui naissent entre les deux."
     },
     resources: []
   },
   {
-    id: "petit-prince",
-    sample: true,
-    color: "#e2b54a",
-    height: 0.78,
-    thick: 36,
-    title:   { zh: "小王子", en: "The Little Prince", fr: "Le Petit Prince" },
-    author:  { zh: "安托万·德·圣埃克苏佩里", en: "Antoine de Saint-Exupéry", fr: "Antoine de Saint-Exupéry" },
+    id: "dark-net", status: "toread", color: "#2b2a33", height: 0.84, thick: 40,
+    title:  { zh: "暗网", en: "The Dark Net", fr: "The Dark Net" },
+    author: { zh: "杰米·巴特利特", en: "Jamie Bartlett", fr: "Jamie Bartlett" },
     summary: {
-      zh: "坠落沙漠的飞行员遇见一位来自小星球的王子，听他讲玫瑰、狐狸和驯服。",
-      en: "A pilot stranded in the desert meets a prince from a tiny planet who talks of a rose, a fox and taming.",
-      fr: "Un aviateur échoué dans le désert rencontre un prince venu d'une petite planète, qui parle d'une rose, d'un renard et d'apprivoiser."
-    },
-    note: {
-      zh: "（示例）在这里写一句你的短评。",
-      en: "(Sample) Write your one-line take here.",
-      fr: "(Exemple) Écris ici ton avis en une phrase."
-    },
-    review: {
-      zh: "（示例）这里是详细评价。",
-      en: "(Sample) Your full review goes here.",
-      fr: "(Exemple) Ta critique détaillée ici."
+      zh: "记者走进互联网的隐秘角落：匿名市场、极端社群和网络亚文化。",
+      en: "A journalist explores the hidden corners of the internet: anonymous markets, extremist forums and online subcultures.",
+      fr: "Un journaliste explore les recoins cachés d'Internet : marchés anonymes, forums extrémistes et sous-cultures en ligne."
     },
     resources: []
   },
   {
-    id: "frankenstein",
-    sample: true,
-    color: "#8fae8b",
-    height: 0.88,
-    thick: 46,
-    title:   { zh: "弗兰肯斯坦", en: "Frankenstein", fr: "Frankenstein" },
-    author:  { zh: "玛丽·雪莱", en: "Mary Shelley", fr: "Mary Shelley" },
+    id: "power-of-glamour", status: "toread", color: "#6e2a35", height: 0.9, thick: 46,
+    title:  { zh: "魅力史", en: "The Power of Glamour", fr: "The Power of Glamour" },
+    author: { zh: "弗吉尼娅·波斯特莱尔", en: "Virginia Postrel", fr: "Virginia Postrel" },
     summary: {
-      zh: "年轻科学家造出了生命，却在它睁眼的那一刻转身逃走。",
-      en: "A young scientist creates life, then flees the moment it opens its eyes.",
-      fr: "Un jeune savant crée la vie, puis s'enfuit dès qu'elle ouvre les yeux."
-    },
-    note: {
-      zh: "（示例）在这里写一句你的短评。",
-      en: "(Sample) Write your one-line take here.",
-      fr: "(Exemple) Écris ici ton avis en une phrase."
-    },
-    review: {
-      zh: "（示例）这里是详细评价。",
-      en: "(Sample) Your full review goes here.",
-      fr: "(Exemple) Ta critique détaillée ici."
-    },
-    resources: [
-      { label: { zh: "古登堡计划（公版电子书）", en: "Project Gutenberg (public domain)", fr: "Projet Gutenberg (domaine public)" },
-        url: "https://www.gutenberg.org/ebooks/84" }
-    ]
-  },
-  {
-    id: "electric-sheep",
-    sample: true,
-    color: "#9a7397",
-    height: 0.84,
-    thick: 40,
-    title:   { zh: "仿生人会梦见电子羊吗？", en: "Do Androids Dream of Electric Sheep?", fr: "Les androïdes rêvent-ils de moutons électriques ?" },
-    author:  { zh: "菲利普·K·迪克", en: "Philip K. Dick", fr: "Philip K. Dick" },
-    summary: {
-      zh: "赏金猎人追捕逃亡的仿生人，却越来越分不清谁才拥有共情。",
-      en: "A bounty hunter tracks rogue androids and grows less sure who is capable of empathy.",
-      fr: "Un chasseur de primes traque des androïdes et ne sait plus très bien qui est capable d'empathie."
-    },
-    note: {
-      zh: "（示例）在这里写一句你的短评。",
-      en: "(Sample) Write your one-line take here.",
-      fr: "(Exemple) Écris ici ton avis en une phrase."
-    },
-    review: {
-      zh: "（示例）这里是详细评价。",
-      en: "(Sample) Your full review goes here.",
-      fr: "(Exemple) Ta critique détaillée ici."
+      zh: "“魅力”如何通过图像激发欲望，从电影明星到城市天际线。",
+      en: "How glamour works through images to stir longing, from film stars to city skylines.",
+      fr: "Comment le glamour agit par les images pour éveiller le désir, des stars de cinéma aux silhouettes des villes."
     },
     resources: []
   },
   {
-    id: "1984",
-    sample: true,
-    color: "#6d8db5",
-    height: 0.9,
-    thick: 44,
-    title:   { zh: "一九八四", en: "Nineteen Eighty-Four", fr: "1984" },
-    author:  { zh: "乔治·奥威尔", en: "George Orwell", fr: "George Orwell" },
+    id: "counselling-for-toads", status: "toread", color: "#6f7440", height: 0.76, thick: 34,
+    title:  { zh: "蛤蟆先生去看心理医生", en: "Counselling for Toads", fr: "Counselling for Toads" },
+    author: { zh: "罗伯特·戴博德", en: "Robert de Board", fr: "Robert de Board" },
     summary: {
-      zh: "在老大哥注视下的大洋国，一个小职员开始偷偷写日记。",
-      en: "Under Big Brother's gaze, a minor clerk in Oceania starts keeping a secret diary.",
-      fr: "Sous l'œil de Big Brother, un petit employé d'Océania commence un journal secret."
+      zh: "《柳林风声》里的蛤蟆先生情绪低落，在苍鹭医生那里做了十次心理咨询。",
+      en: "Toad from The Wind in the Willows is depressed and goes through ten sessions with Heron the counsellor.",
+      fr: "Monsieur Crapaud du Vent dans les saules déprime et suit dix séances avec le Héron, son thérapeute."
     },
-    note: {
-      zh: "（示例）在这里写一句你的短评。",
-      en: "(Sample) Write your one-line take here.",
-      fr: "(Exemple) Écris ici ton avis en une phrase."
+    resources: []
+  },
+  {
+    id: "before-the-coffee", status: "toread", color: "#7a4b2e", height: 0.8, thick: 38,
+    title:  { zh: "在咖啡冷掉之前", en: "Before the Coffee Gets Cold", fr: "Tant que le café est encore chaud" },
+    author: { zh: "川口俊和", en: "Toshikazu Kawaguchi", fr: "Toshikazu Kawaguchi" },
+    summary: {
+      zh: "东京一家小咖啡馆里，坐对座位就能回到过去，但必须在咖啡冷掉之前回来。",
+      en: "In a small Tokyo café, the right seat takes you back in time, but you must return before your coffee gets cold.",
+      fr: "Dans un petit café de Tokyo, la bonne place permet de remonter le temps, à condition de revenir avant que le café refroidisse."
     },
-    review: {
-      zh: "（示例）这里是详细评价。",
-      en: "(Sample) Your full review goes here.",
-      fr: "(Exemple) Ta critique détaillée ici."
+    resources: []
+  },
+  {
+    id: "rich-dad", status: "toread", color: "#5b6b3a", height: 0.86, thick: 50,
+    title:  { zh: "富爸爸穷爸爸", en: "Rich Dad Poor Dad", fr: "Père riche, père pauvre" },
+    author: { zh: "罗伯特·清崎", en: "Robert Kiyosaki", fr: "Robert Kiyosaki" },
+    summary: {
+      zh: "两个“爸爸”对钱的两种态度，以及资产和负债的区别。",
+      en: "Two \"dads\" with opposite attitudes to money, and the difference between assets and liabilities.",
+      fr: "Deux « pères » aux rapports opposés à l'argent, et la différence entre actifs et passifs."
+    },
+    resources: []
+  },
+  {
+    id: "little-book-of-semaphores", status: "toread", color: "#3f6f8f", height: 0.78, thick: 36,
+    title:  { zh: "信号量小书", en: "The Little Book of Semaphores", fr: "The Little Book of Semaphores" },
+    author: { zh: "艾伦·唐尼", en: "Allen B. Downey", fr: "Allen B. Downey" },
+    summary: {
+      zh: "用一道道小谜题讲并发编程里的同步问题。",
+      en: "Synchronisation problems in concurrent programming, taught as a series of small puzzles.",
+      fr: "Les problèmes de synchronisation en programmation concurrente, présentés comme de petites énigmes."
     },
     resources: []
   }
