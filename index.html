@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赛博图书馆</title>
+<meta name="claude:search" content="A cyberpunk bookshelf page for a personal homepage: recommended books stand as glowing neon spines on dark shelves. Hovering lights a book up; clicking opens its title, author, one-line summary, a short take, a full review and resource links. The interface switches between Chinese, English and French.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Noto+Sans+SC:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" id="back" href="../" data-i18n="back">← 返回主页</a>
+  <nav class="langs" aria-label="Language">
+    <button data-lang="zh">中文</button>
+    <button data-lang="en">EN</button>
+    <button data-lang="fr">FR</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 id="h-title">赛博图书馆</h1>
+    <p id="h-sub" class="sub"></p>
+    <p id="h-meta" class="meta"></p>
+  </section>
+
+  <section class="case" aria-label="Bookshelf">
+    <div class="sign" aria-hidden="true">LIB//<span>2</span></div>
+    <div class="shelf" id="shelf"></div>
+  </section>
+  <p class="hint" id="hint"></p>
+</main>
+
+<dialog id="dlg" aria-labelledby="d-title">
+  <nav class="langs d-langs" aria-label="Language">
+    <button data-lang="zh">中文</button>
+    <button data-lang="en">EN</button>
+    <button data-lang="fr">FR</button>
+  </nav>
+  <button class="x" id="d-close" aria-label="Close">×</button>
+  <div class="d-grid">
+    <div class="cover" id="d-cover"><span id="d-cover-t"></span><i id="d-cover-a"></i></div>
+    <div class="d-body">
+      <p class="tag" id="d-sample"></p>
+      <h2 id="d-title"></h2>
+      <p class="by"><span id="l-author"></span> <b id="d-author"></b></p>
+      <h3 id="l-summary"></h3>
+      <p id="d-summary" class="summary"></p>
+      <h3 id="l-note"></h3>
+      <blockquote id="d-note"></blockquote>
+      <h3 id="l-review"></h3>
+      <div id="d-review" class="review"></div>
+      <h3 id="l-res"></h3>
+      <ul id="d-res" class="res"></ul>
+    </div>
+  </div>
+</dialog>
+
+<script src="books.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
