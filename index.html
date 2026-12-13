@@ -16,19 +16,19 @@
     <meta name="theme-color" content="#efe4cf">
     <title>图书馆 | 本2兔</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Serif+SC:wght@600;700&family=Nunito:wght@600;800&family=Noto+Sans+SC:wght@400;700&display=swap">
-    <link rel="stylesheet" href="library/library.css?v=4">
+    <link rel="stylesheet" href="library/library.css?v=5">
       <style>
-      .solo-header{position:fixed;top:0;left:0;right:0;z-index:5;height:56px;display:flex;align-items:center;padding:0 20px;background:#efe4cfee}
+      .solo-header{position:fixed;top:12px;right:12px;z-index:5;display:flex}
       .solo-header a{color:#3b2f27;font:800 15px Nunito,sans-serif;text-decoration:none}
-      body.library-page{--header-height:56px}
-      .solo-langs{margin-left:auto;display:flex;gap:2px;padding:3px;border-radius:9px;background:#e3d3b4}
+      body.library-page{--header-height:0px}
+      .solo-langs{display:flex;gap:2px;padding:3px;border-radius:9px;background:#f6ecd6b3;opacity:.75}.solo-langs:hover{opacity:1}
       .solo-langs button{border:0;background:none;min-width:42px;min-height:34px;border-radius:7px;font:800 14px Nunito,sans-serif;color:#86735f;cursor:pointer}
       .solo-langs button[aria-pressed=true]{background:#f6ecd6;color:#3b2f27}
+      body.library-page #library .pop{top:58px}
     </style>
   </head>
   <body class="library-page">
     <header class="solo-header">
-      <a href="https://bentootoo.com/">← bentootoo.com</a>
       <nav class="solo-langs" aria-label="Language">
         <button type="button" data-lib-lang="zh">中</button>
         <button type="button" data-lib-lang="en">EN</button>
@@ -77,7 +77,7 @@
     </main>
 
     <script src="library/vendor/three.min.js?v=0.158.0" defer></script>
-    <script src="library/books.js?v=4" defer></script>
-    <script src="library/library.js?v=4" defer></script>
+    <script src="library/books.js?v=5" defer></script>
+    <script src="library/library.js?v=5" defer></script>
   </body>
 </html>

@@ -11,8 +11,7 @@ body.library-page.site-themed[data-home-theme]{
   --sage:#7fa38f;--terra:#d9694f;--wood:#8a5a3b;--mustard:#e2b54a;
   --parch:#f6ecd6;--gold:#c99a3c;--madder:#9e3b2f;--lapis:#2f4b7c;--verd:#4f7f6e;
   --serif:"Cormorant Garamond","Noto Serif SC","Songti SC",STSong,"SimSun",Georgia,serif;
-  position:relative;max-width:1400px;margin:0 auto;
-  padding:calc(var(--header-height,96px) + 14px) clamp(10px,2vw,24px) 48px;color:var(--ink)}
+  position:relative;margin:0;padding:var(--header-height,96px) 0 48px;color:var(--ink)}
 #library *{box-sizing:border-box;min-width:0}
 #library button{font:inherit;color:inherit;cursor:pointer}
 #library :focus-visible{outline:3px solid var(--terra);outline-offset:3px}
@@ -20,17 +19,17 @@ body.library-page.site-themed[data-home-theme]{
   color:var(--ink);-webkit-text-fill-color:currentColor;background:none;text-shadow:none;letter-spacing:0}
 
 /* room */
-#library .room{position:relative;width:100%;aspect-ratio:16/9;
-  max-height:calc(100svh - var(--header-height,96px) - 28px);min-height:300px;
-  border-radius:22px;overflow:hidden;background:#d9c3a0;
-  box-shadow:0 18px 40px #5a3d2622,0 0 0 1px #8a5a3b22}
+/* the room fills the screen under the site header; nothing written over it */
+#library .room{position:relative;width:100%;height:calc(100svh - var(--header-height,96px));min-height:320px;overflow:hidden;background:#d9c3a0}
 #library .room canvas{display:block;width:100%;height:100%;touch-action:pan-y}
 #library .room.holding canvas{touch-action:none;cursor:none}
 #library .room.dragging canvas{cursor:grabbing;touch-action:none}
 #library .room.over-book canvas,#library .room.over-box canvas{cursor:pointer}
 #library .room.over-prop canvas{cursor:grab}
 #library .card{background:#f6ecd6f2;border-radius:10px;box-shadow:inset 0 0 0 3px #f6ecd6,inset 0 0 0 4px var(--gold),0 6px 18px #3a24181f}
-#library .title-card{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:14px 20px 12px;width:max-content;max-width:min(360px,30%);text-align:center}
+#library .title-card{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;padding:0!important;margin:-1px;border:0;box-shadow:none}
+#library .hint,#library .tip{display:none!important}
+#library .loading{font-size:0!important}
 #library h1{font:700 clamp(26px,3vw,36px)/1.1 var(--serif);margin:0;color:var(--madder);-webkit-text-fill-color:var(--madder)}
 #library .title-card p{margin:6px 0 0;font-size:15px;line-height:1.45}
 #library .meta{color:var(--dim)}
@@ -41,7 +40,7 @@ body.library-page.site-themed[data-home-theme]{
 #library .loading[hidden]{display:none}
 
 /* book list */
-#library .list{margin:22px 4px 0}
+#library .list{margin:28px clamp(14px,3vw,40px) 0}
 #library .list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #library .list h2{font:700 24px/1.2 var(--serif);margin:0}
 #library .list h3{font:700 16px/1.2 var(--serif);color:var(--madder);-webkit-text-fill-color:var(--madder);margin:16px 0 10px}
@@ -91,7 +90,6 @@ body.library-page.site-themed[data-home-theme]{
 @keyframes lib-pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
 
 @media(max-width:760px){
-  #library .room{aspect-ratio:16/11;border-radius:16px}
   #library .title-card{top:8px;padding:6px 12px;border-radius:12px;max-width:40%}
   #library h1{font-size:20px}
   #library .title-card p{font-size:12px;margin-top:2px}
