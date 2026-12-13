@@ -83,12 +83,15 @@ body.library-page.site-themed[data-home-theme]{
   background:var(--c);color:#f6ecd6;font:16px/1 "Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2","DejaVu Sans",sans-serif;
   box-shadow:inset 0 0 0 1px #00000033}
 #library .aspect:hover{filter:brightness(1.08)}
-/* a passing grey whisper next to the clicked box, then gone */
-#library .aspect-note{position:absolute;margin:0;transform:translateY(-50%);pointer-events:none;width:max-content;
-  font-size:12px;line-height:1.35;color:#9a8a76;white-space:normal}
+/* a small grey bubble under the clicked box, then gone */
+#library .aspect-note{position:absolute;z-index:2;margin:0;pointer-events:none;width:max-content;max-width:220px;
+  padding:6px 10px;border-radius:7px;background:#5f5852;color:#f3ece2;font-size:12px;line-height:1.4;
+  box-shadow:0 6px 16px #3a241833}
+#library .aspect-note::before{content:"";position:absolute;top:-5px;left:calc(var(--tip,18px) - 5px);
+  border:5px solid transparent;border-top:0;border-bottom-color:#5f5852}
 #library .aspect-note[hidden]{display:none}
-#library .aspect-note.flash{animation:lib-whisper 2.6s ease forwards}
-@keyframes lib-whisper{0%{opacity:0;transform:translate(-4px,-50%)}10%{opacity:1;transform:translate(0,-50%)}75%{opacity:1}100%{opacity:0}}
+#library .aspect-note.flash{animation:lib-bubble 2.6s ease forwards}
+@keyframes lib-bubble{0%{opacity:0;transform:translateY(-3px)}8%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
 
 @keyframes lib-pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
 

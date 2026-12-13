@@ -81,13 +81,14 @@ function flashTag(btn, tg){
   const note = $("d-aspect-note");
   note.textContent = pick(tg.label) + " · " + pick(tg.note);
   note.hidden = false;
-  const row = $("d-aspects");
-  /* beside the row of boxes, level with the one that was clicked */
-  const last = row.lastElementChild;
-  const left = last.offsetLeft + last.offsetWidth + 10;
+  const row = $("d-aspects").parentElement;
+  /* a small grey bubble just under the clicked box */
+  note.style.top = (btn.offsetTop + btn.offsetHeight + 8) + "px";
+  note.style.left = "0px";
+  const maxLeft = Math.max(0, row.clientWidth - note.offsetWidth);
+  const left = Math.min(Math.max(0, btn.offsetLeft + btn.offsetWidth / 2 - 18), maxLeft);
   note.style.left = left + "px";
-  note.style.top = (btn.offsetTop + btn.offsetHeight / 2) + "px";
-  note.style.maxWidth = Math.max(110, row.clientWidth - left) + "px";
+  note.style.setProperty("--tip", (btn.offsetLeft + btn.offsetWidth / 2 - left) + "px");
   note.classList.remove("flash"); void note.offsetWidth; note.classList.add("flash");
   clearTimeout(flashTimer);
   flashTimer = setTimeout(() => { note.hidden = true; }, 2600);
@@ -465,64 +466,65 @@ const lum = hex => { const c = new T.Color(hex); return 0.3 * c.r + 0.59 * c.g +
 const SERIF = '700 {s}px "Cormorant Garamond", "Noto Serif SC", "Songti SC", STSong, "SimSun", Georgia, serif';
 const spineCache = new Map();
 const bookDims = b => {
-  const w = Math.max(0.075, Math.min(0.125, (b.thick || 44) / 450));
+  const w = Math.max(0.09, Math.min(0.14, (b.thick || 44) / 400));
   const h = 0.42 * Math.max(0.72, Math.min(1, b.height || 0.9));
   return {w, h, d:0.27};
 };
-const bandYs = h => [h / 2 - 0.035, h / 2 - 0.07, -(h / 2 - 0.07), -(h / 2 - 0.035)];
+const bandYs = h => [h / 2 - 0.025, h / 2 - 0.05, -(h / 2 - 0.05), -(h / 2 - 0.025)];
+/* spine lettering is drawn at a fixed world size: the canvas matches each spine's real proportions,
+   so every title uses the same type size and nothing is stretched */
+const PPU = 1100, CJK_SIZE = 0.03, LATIN_SIZE = 0.026;
 function spineTexture(b){
   const title = pick(b.title), key = b.id + "|" + title;
   if (spineCache.has(key)) return spineCache.get(key);
-  const {h} = bookDims(b);
-  const W = 128, H = 512, toY = y => (1 - (y + h / 2) / h) * H;
+  const {w, h} = bookDims(b);
+  const W = Math.round(w * PPU), H = Math.round(h * PPU), px = v => v * PPU;
+  const toY = y => (h / 2 - y) * PPU;
   const light = lum(b.color || C.madder) > 0.5;
   const gilt = light ? "#5a3420" : C.goldLight;
   const tx = canvasTex(W, H, (g) => {
     g.fillStyle = b.color || C.madder; g.fillRect(0, 0, W, H);
-    /* double gilt fillets either side of each raised band */
     g.fillStyle = gilt;
-    for (const y of bandYs(h)) { const py = toY(y); g.fillRect(0, py - 15, W, 2.5); g.fillRect(0, py + 13, W, 2.5); }
-    /* tiny fleurons in the top and bottom compartments */
-    for (const y of [h / 2 - 0.0525, -(h / 2 - 0.0525)]) {
-      const py = toY(y); g.beginPath(); g.moveTo(W / 2, py - 7); g.lineTo(W / 2 + 7, py); g.lineTo(W / 2, py + 7); g.lineTo(W / 2 - 7, py); g.fill();
+    for (const y of bandYs(h)) { const py = toY(y); g.fillRect(0, py - px(0.0115), W, 2.5); g.fillRect(0, py + px(0.0095), W, 2.5); }
+    for (const y of [h / 2 - 0.0375, -(h / 2 - 0.0375)]) {
+      const py = toY(y); g.beginPath(); g.moveTo(W / 2, py - 6); g.lineTo(W / 2 + 6, py); g.lineTo(W / 2, py + 6); g.lineTo(W / 2 - 6, py); g.fill();
     }
-    /* title label */
-    const top = toY(h / 2 - 0.07) + 26, bot = toY(-(h / 2 - 0.07)) - 26;
-    g.fillStyle = light ? "rgba(122,74,44,.22)" : "rgba(20,10,5,.32)"; g.fillRect(14, top, W - 28, bot - top);
-    g.strokeStyle = gilt; g.lineWidth = 2.5; g.strokeRect(19, top + 5, W - 38, bot - top - 10);
+    /* title label between the bands */
+    const top = toY(h / 2 - 0.05) + px(0.014), bot = toY(-(h / 2 - 0.05)) - px(0.014);
+    const m = Math.max(5, Math.round(W * 0.07));
+    g.fillStyle = light ? "rgba(122,74,44,.22)" : "rgba(20,10,5,.32)"; g.fillRect(m, top, W - 2 * m, bot - top);
+    g.strokeStyle = gilt; g.lineWidth = 2; g.strokeRect(m + 4, top + 4, W - 2 * m - 8, bot - top - 8);
     g.fillStyle = gilt; g.textAlign = "center"; g.textBaseline = "middle";
-    const avail = bot - top - 30;
+    const innerW = W - 2 * m - 12, innerTop = top + 10, avail = bot - top - 20;
     if (hasCJK(title)) {
-      const chars = [...title.replace(/[，,：:]/g, "")].slice(0, 16);
-      let s = Math.min(W - 34, avail / chars.length);
-      if (s < W * 0.42 && chars.length > 5) {
-        /* two vertical columns, read right to left */
-        const per = Math.ceil(chars.length / 2);
-        s = Math.min((W - 30) / 2.1, avail / per);
-        g.font = SERIF.replace("{s}", Math.round(s));
-        chars.forEach((ch, i) => { const col = i < per ? 1 : -1, row = i % per; g.fillText(ch, W / 2 + col * s * 0.55, top + 15 + s / 2 + row * s); });
-      } else {
-        g.font = SERIF.replace("{s}", Math.round(s));
-        chars.forEach((ch, i) => g.fillText(ch, W / 2, top + 15 + s / 2 + i * s));
-      }
+      const S = px(CJK_SIZE), step = S * 1.04;
+      g.font = SERIF.replace("{s}", Math.round(S));
+      let chars = [...title.replace(/[，,：:·]/g, "")];
+      const rows = Math.max(1, Math.floor(avail / step));
+      const cols = Math.max(1, Math.min(Math.ceil(chars.length / rows), Math.floor(innerW / (S * 1.06))));
+      if (chars.length > rows * cols) chars = [...chars.slice(0, rows * cols - 1), "…"];
+      const per = Math.ceil(chars.length / cols);
+      const y0 = innerTop + (avail - per * step) / 2 + step / 2;
+      /* columns read right to left */
+      chars.forEach((ch, i) => {
+        const col = Math.floor(i / per), row = i % per;
+        const cx = W / 2 + ((cols - 1) / 2 - col) * S * 1.06;
+        g.fillText(ch, cx, y0 + row * step);
+      });
     } else {
-      /* rotated title; a long one breaks onto two lines so it stays readable */
-      const text = title.length > 60 ? title.slice(0, 58) + "…" : title;
-      const fitSize = (str, max) => { let z = max; g.font = SERIF.replace("{s}", z); while (g.measureText(str).width > avail && z > 14) { z -= 2; g.font = SERIF.replace("{s}", z); } return z; };
-      let lines = [text], s = fitSize(text, Math.round(W * 0.6));
-      const words = text.split(" ");
-      if (s < W * 0.4 && words.length > 1) {
-        let best = null;
-        for (let i = 1; i < words.length; i++) {
-          const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
-          const z = Math.min(fitSize(pair[0], Math.round((W - 30) / 2.2)), fitSize(pair[1], Math.round((W - 30) / 2.2)));
-          if (!best || z > best.z) best = {pair, z};
-        }
-        if (best.z > s) { lines = best.pair; s = best.z; }
+      const S = px(LATIN_SIZE), lh = S * 1.1;
+      g.font = SERIF.replace("{s}", Math.round(S));
+      const maxLines = Math.max(1, Math.floor(innerW / lh));
+      const words = title.split(/\s+/), lines = [];
+      let line = "";
+      for (const wd of words) {
+        const t2 = line ? line + " " + wd : wd;
+        if (g.measureText(t2).width <= avail || !line) line = t2; else { lines.push(line); line = wd; }
       }
-      g.font = SERIF.replace("{s}", s);
-      g.save(); g.translate(W / 2, (top + bot) / 2); g.rotate(Math.PI / 2);
-      const lh = s * 1.08;
+      if (line) lines.push(line);
+      if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] += "…"; }
+      for (let i = 0; i < lines.length; i++) while (g.measureText(lines[i]).width > avail && lines[i].length > 2) lines[i] = lines[i].slice(0, -2) + "…";
+      g.save(); g.translate(W / 2, innerTop + avail / 2); g.rotate(Math.PI / 2);
       lines.forEach((l, i) => g.fillText(l, 0, 2 + (i - (lines.length - 1) / 2) * lh));
       g.restore();
     }

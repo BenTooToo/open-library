@@ -120,7 +120,7 @@ window.LIBRARY_BOOKS = [
     resources: []
   },
   {
-    id: "americain-en-france", status: "read", tags: ["humor", "culture"], color: "#2f4b7c", height: 0.8, thick: 36,
+    id: "americain-en-france", status: "read", tags: ["humor", "culture"], color: "#2f4b7c", height: 0.92, thick: 36,
     title:  { zh: "一个美国人在法国的惊险奇遇", en: "The Hectic Misadventures of an American in France", fr: "Les Trépidantes Mésaventures d'un Américain en France" },
     original: "Les Trépidantes Mésaventures d'un Américain en France",
     author: { zh: "塞巴斯蒂安·马克斯", en: "Sebastian Marx", fr: "Sebastian Marx" },
