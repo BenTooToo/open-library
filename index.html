@@ -16,7 +16,7 @@
     <meta name="theme-color" content="#efe4cf">
     <title>图书馆 | 本2兔</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Serif+SC:wght@600;700&family=Nunito:wght@600;800&family=Noto+Sans+SC:wght@400;700&display=swap">
-    <link rel="stylesheet" href="library/library.css?v=5">
+    <link rel="stylesheet" href="library/library.css?v=6">
       <style>
       .solo-header{position:fixed;top:12px;right:12px;z-index:5;display:flex}
       .solo-header a{color:#3b2f27;font:800 15px Nunito,sans-serif;text-decoration:none}
@@ -71,13 +71,15 @@
           <section id="s-review" hidden><h3 id="l-review"></h3><div id="d-review" class="review"></div></section>
           <section id="s-res" hidden><h3 id="l-res"></h3><ul id="d-res" class="res"></ul></section>
         </div>
-        <div class="aspects" id="d-aspects"></div>
-        <p class="aspect-note" id="d-aspect-note" hidden></p>
+        <div class="aspect-row">
+          <div class="aspects" id="d-aspects"></div>
+          <p class="aspect-note" id="d-aspect-note" role="status" hidden></p>
+        </div>
       </aside>
     </main>
 
     <script src="library/vendor/three.min.js?v=0.158.0" defer></script>
-    <script src="library/books.js?v=5" defer></script>
-    <script src="library/library.js?v=5" defer></script>
+    <script src="library/books.js?v=6" defer></script>
+    <script src="library/library.js?v=6" defer></script>
   </body>
 </html>

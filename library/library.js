@@ -37,7 +37,6 @@ const t = k => UI[lang][k].replace("{o}", owner());
 let current = null;
 let onCurrent = () => {};
 const TAGS = window.LIBRARY_TAGS || {};
-let openTag = null;
 function fill(b){
   $("d-title").textContent = pick(b.title);
   const orig = $("d-orig"), o = b.original || "";
@@ -64,26 +63,37 @@ function fill(b){
   });
   $("s-res").hidden = !res.length;
   $("d-body").hidden = $("s-note").hidden && $("s-review").hidden && $("s-res").hidden;
-  /* aspect boxes: status first, then the book's kinds; a click shows one short line */
+  /* aspect boxes: status first, then the book's kinds; a click flashes one grey line beside the box */
   const box = $("d-aspects"); box.innerHTML = "";
   const keys = [b.status === "toread" ? "toread" : "read", ...(b.tags || [])].filter(k => TAGS[k]);
-  if (!keys.includes(openTag)) openTag = null;
   keys.forEach(k => {
     const tg = TAGS[k], btn = document.createElement("button");
     btn.type = "button"; btn.className = "aspect"; btn.style.setProperty("--c", tg.color || "#3a2418");
     btn.textContent = (tg.glyph || "•") + "\uFE0E";
-    btn.title = pick(tg.label); btn.setAttribute("aria-label", pick(tg.label));
-    btn.setAttribute("aria-pressed", String(openTag === k));
-    btn.addEventListener("click", () => { openTag = openTag === k ? null : k; fill(b); });
+    btn.setAttribute("aria-label", pick(tg.label));
+    btn.addEventListener("click", () => flashTag(btn, tg));
     box.append(btn);
   });
+  $("d-aspect-note").hidden = true;
+}
+let flashTimer = 0;
+function flashTag(btn, tg){
   const note = $("d-aspect-note");
-  if (openTag) { const tg = TAGS[openTag]; note.innerHTML = ""; const strong = document.createElement("b"); strong.textContent = pick(tg.label); note.append(strong, " · " + pick(tg.note)); }
-  note.hidden = !openTag;
+  note.textContent = pick(tg.label) + " · " + pick(tg.note);
+  note.hidden = false;
+  const row = $("d-aspects");
+  /* beside the row of boxes, level with the one that was clicked */
+  const last = row.lastElementChild;
+  const left = last.offsetLeft + last.offsetWidth + 10;
+  note.style.left = left + "px";
+  note.style.top = (btn.offsetTop + btn.offsetHeight / 2) + "px";
+  note.style.maxWidth = Math.max(110, row.clientWidth - left) + "px";
+  note.classList.remove("flash"); void note.offsetWidth; note.classList.add("flash");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { note.hidden = true; }, 2600);
 }
 const pop = $("dlg");
 function openBook(b){
-  if (current !== b) openTag = null;
   current = b; fill(b);
   pop.hidden = false;
   pop.classList.remove("pop-in"); void pop.offsetWidth; pop.classList.add("pop-in");
@@ -453,89 +463,97 @@ softShadow(-2.0, 0.08, 3.0, 0.55);
 const hasCJK = s => /[぀-ヿ㐀-鿿]/.test(s);
 const lum = hex => { const c = new T.Color(hex); return 0.3 * c.r + 0.59 * c.g + 0.11 * c.b; };
 const SERIF = '700 {s}px "Cormorant Garamond", "Noto Serif SC", "Songti SC", STSong, "SimSun", Georgia, serif';
-/* books stand cover-forward, like a display shelf: W wide, h tall, T thick */
+const spineCache = new Map();
 const bookDims = b => {
-  const h = 0.44 * Math.max(0.72, Math.min(1, b.height || 0.9));
-  const W = h * 0.7;
-  const D = Math.max(0.035, Math.min(0.075, (b.thick || 44) / 800));
-  return {W, h, D};
+  const w = Math.max(0.075, Math.min(0.125, (b.thick || 44) / 450));
+  const h = 0.42 * Math.max(0.72, Math.min(1, b.height || 0.9));
+  return {w, h, d:0.27};
 };
-const coverCache = new Map();
-/* wrap a title into lines that fit maxW: words for Latin scripts, characters for CJK */
-function wrapTitle(g, text, maxW){
-  const cjk = hasCJK(text);
-  const tokens = cjk ? [...text] : text.split(/\s+/);
-  const lines = []; let line = "";
-  for (const tk of tokens) {
-    const tryLine = line ? (cjk ? line + tk : line + " " + tk) : tk;
-    if (g.measureText(tryLine).width <= maxW || !line) line = tryLine;
-    else { lines.push(line); line = tk; }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-function coverTexture(b){
-  const title = pick(b.title), author = pick(b.author), key = b.id + "|" + title + "|" + author;
-  if (coverCache.has(key)) return coverCache.get(key);
-  const {W: bw, h: bh} = bookDims(b);
-  const CW = 448, CH = Math.round(CW * bh / bw);
+const bandYs = h => [h / 2 - 0.035, h / 2 - 0.07, -(h / 2 - 0.07), -(h / 2 - 0.035)];
+function spineTexture(b){
+  const title = pick(b.title), key = b.id + "|" + title;
+  if (spineCache.has(key)) return spineCache.get(key);
+  const {h} = bookDims(b);
+  const W = 128, H = 512, toY = y => (1 - (y + h / 2) / h) * H;
   const light = lum(b.color || C.madder) > 0.5;
   const gilt = light ? "#5a3420" : C.goldLight;
-  const tx = canvasTex(CW, CH, g => {
-    g.fillStyle = b.color || C.madder; g.fillRect(0, 0, CW, CH);
-    /* a darker hinge strip by the spine, then a double gilt frame with corner lozenges */
-    g.fillStyle = "rgba(0,0,0,.16)"; g.fillRect(0, 0, 26, CH);
-    g.strokeStyle = gilt; g.lineWidth = 4; g.strokeRect(44, 22, CW - 66, CH - 44);
-    g.lineWidth = 2; g.strokeRect(54, 32, CW - 86, CH - 64);
+  const tx = canvasTex(W, H, (g) => {
+    g.fillStyle = b.color || C.madder; g.fillRect(0, 0, W, H);
+    /* double gilt fillets either side of each raised band */
     g.fillStyle = gilt;
-    for (const [x, y] of [[54, 32], [CW - 32, 32], [54, CH - 32], [CW - 32, CH - 32]]) { g.beginPath(); g.moveTo(x, y - 12); g.lineTo(x + 12, y); g.lineTo(x, y + 12); g.lineTo(x - 12, y); g.fill(); }
-    /* title: as large as it can be, centred in the upper part */
-    const x0 = 72, maxW = CW - x0 - 50, cx = x0 + maxW / 2;
-    const areaTop = 70, areaH = CH * 0.56;
-    let size = 92, lines;
-    for (; size >= 26; size -= 2) {
-      g.font = SERIF.replace("{s}", size);
-      lines = wrapTitle(g, title, maxW);
-      const tooWide = lines.some(l => g.measureText(l).width > maxW);
-      if (!tooWide && lines.length * size * 1.18 <= areaH && lines.length <= 5) break;
+    for (const y of bandYs(h)) { const py = toY(y); g.fillRect(0, py - 15, W, 2.5); g.fillRect(0, py + 13, W, 2.5); }
+    /* tiny fleurons in the top and bottom compartments */
+    for (const y of [h / 2 - 0.0525, -(h / 2 - 0.0525)]) {
+      const py = toY(y); g.beginPath(); g.moveTo(W / 2, py - 7); g.lineTo(W / 2 + 7, py); g.lineTo(W / 2, py + 7); g.lineTo(W / 2 - 7, py); g.fill();
     }
-    g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = gilt;
-    const lh = size * 1.18, top = areaTop + (areaH - lines.length * lh) / 2;
-    lines.forEach((l, i) => g.fillText(l, cx, top + lh * (i + 0.5)));
-    /* a small rule and the author */
-    const ry = areaTop + areaH + 22;
-    g.fillRect(cx - 50, ry, 100, 3);
-    g.beginPath(); g.moveTo(cx, ry - 8); g.lineTo(cx + 8, ry + 1.5); g.lineTo(cx, ry + 11); g.lineTo(cx - 8, ry + 1.5); g.fill();
-    let as = 34; g.font = SERIF.replace("{s}", as);
-    while (g.measureText(author).width > maxW && as > 18) { as -= 2; g.font = SERIF.replace("{s}", as); }
-    g.globalAlpha = 0.9; g.fillText(author, cx, Math.min(CH - 70, ry + 56)); g.globalAlpha = 1;
+    /* title label */
+    const top = toY(h / 2 - 0.07) + 26, bot = toY(-(h / 2 - 0.07)) - 26;
+    g.fillStyle = light ? "rgba(122,74,44,.22)" : "rgba(20,10,5,.32)"; g.fillRect(14, top, W - 28, bot - top);
+    g.strokeStyle = gilt; g.lineWidth = 2.5; g.strokeRect(19, top + 5, W - 38, bot - top - 10);
+    g.fillStyle = gilt; g.textAlign = "center"; g.textBaseline = "middle";
+    const avail = bot - top - 30;
+    if (hasCJK(title)) {
+      const chars = [...title.replace(/[，,：:]/g, "")].slice(0, 16);
+      let s = Math.min(W - 34, avail / chars.length);
+      if (s < W * 0.42 && chars.length > 5) {
+        /* two vertical columns, read right to left */
+        const per = Math.ceil(chars.length / 2);
+        s = Math.min((W - 30) / 2.1, avail / per);
+        g.font = SERIF.replace("{s}", Math.round(s));
+        chars.forEach((ch, i) => { const col = i < per ? 1 : -1, row = i % per; g.fillText(ch, W / 2 + col * s * 0.55, top + 15 + s / 2 + row * s); });
+      } else {
+        g.font = SERIF.replace("{s}", Math.round(s));
+        chars.forEach((ch, i) => g.fillText(ch, W / 2, top + 15 + s / 2 + i * s));
+      }
+    } else {
+      /* rotated title; a long one breaks onto two lines so it stays readable */
+      const text = title.length > 60 ? title.slice(0, 58) + "…" : title;
+      const fitSize = (str, max) => { let z = max; g.font = SERIF.replace("{s}", z); while (g.measureText(str).width > avail && z > 14) { z -= 2; g.font = SERIF.replace("{s}", z); } return z; };
+      let lines = [text], s = fitSize(text, Math.round(W * 0.6));
+      const words = text.split(" ");
+      if (s < W * 0.4 && words.length > 1) {
+        let best = null;
+        for (let i = 1; i < words.length; i++) {
+          const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+          const z = Math.min(fitSize(pair[0], Math.round((W - 30) / 2.2)), fitSize(pair[1], Math.round((W - 30) / 2.2)));
+          if (!best || z > best.z) best = {pair, z};
+        }
+        if (best.z > s) { lines = best.pair; s = best.z; }
+      }
+      g.font = SERIF.replace("{s}", s);
+      g.save(); g.translate(W / 2, (top + bot) / 2); g.rotate(Math.PI / 2);
+      const lh = s * 1.08;
+      lines.forEach((l, i) => g.fillText(l, 0, 2 + (i - (lines.length - 1) / 2) * lh));
+      g.restore();
+    }
   });
-  coverCache.set(key, tx); return tx;
+  spineCache.set(key, tx); return tx;
 }
 const pageMat = toon(C.vellum);
 const bookGroups = [];
-const LEAN = -0.1;
 function makeBook(b){
-  const {W, h, D} = bookDims(b);
+  const {w, h, d} = bookDims(b);
   const g = new T.Group();
   const col = new T.Color(b.color || C.madder);
   const board = toon(col, {emissive:col.clone(), emissiveIntensity:0});
-  const coverMat = toon("#ffffff", {map:coverTexture(b), emissive:new T.Color("#ffffff"), emissiveIntensity:0});
-  coverMat.emissiveMap = coverMat.map;
-  const bt = 0.008;
-  ol(add(new T.BoxGeometry(W - 0.012, h - 0.014, D - 2 * bt), pageMat, 0.004, 0, 0, g), 0.004);
-  ol(add(new T.BoxGeometry(W, h, bt), board, 0, 0, -D / 2 + bt / 2, g), 0.004);
-  const front = add(new T.BoxGeometry(W, h, bt), [board, board, board, board, coverMat, board], 0, 0, D / 2 - bt / 2, g); ol(front, 0.004);
-  const sp = add(new T.CylinderGeometry(D / 2, D / 2, h, 14, 1, false, Math.PI, Math.PI), board, -W / 2, 0, 0, g);
-  sp.scale.x = 0.45; ol(sp, 0.004);
-  if (b.status === "toread") { const slip = add(new T.BoxGeometry(0.03, 0.07, 0.003), C.cream, W / 2 - 0.05, h / 2 - 0.01, 0, g); ol(slip, 0.003); }
-  g.userData = {book:b, w:W, h, d:D, target:new T.Vector3(), lift:0, mats:[board], coverMat};
+  const band = toon(col.clone().multiplyScalar(0.75), {emissive:col.clone(), emissiveIntensity:0});
+  const spineMat = toon("#ffffff", {map:spineTexture(b), emissive:new T.Color("#ffffff"), emissiveIntensity:0});
+  spineMat.emissiveMap = spineMat.map;
+  const bt = 0.007;
+  ol(add(new T.BoxGeometry(w - 2 * bt, h - 0.016, d - 0.02), pageMat, 0, 0, -0.01, g), 0.004);
+  for (const s of [-1, 1]) ol(add(new T.BoxGeometry(bt, h, d), board, s * (w / 2 - bt / 2), 0, 0, g), 0.004);
+  const sp = add(new T.CylinderGeometry(w / 2, w / 2, h, 18, 1, false, -Math.PI / 2, Math.PI), spineMat, 0, 0, d / 2 - 0.004, g);
+  sp.scale.z = 0.42; ol(sp, 0.005);
+  for (const y of bandYs(h)) { const r = add(new T.CylinderGeometry(w / 2 + 0.003, w / 2 + 0.003, 0.012, 18, 1, false, -Math.PI / 2, Math.PI), band, 0, y, d / 2 - 0.004, g); r.scale.z = 0.5; ol(r, 0.003); }
+  /* books still to read carry a paper slip */
+  if (b.status === "toread") { const slip = add(new T.BoxGeometry(Math.min(0.03, w - 0.02), 0.07, 0.003), C.cream, 0, h / 2 - 0.01, 0.06, g); ol(slip, 0.003); }
+  g.userData = {book:b, w, h, d, target:new T.Vector3(), lift:0, press:0, mats:[board, band], spineMat};
   shelf.add(g); bookGroups.push(g);
   return g;
 }
 BOOKS.forEach(makeBook);
 const groupOf = b => bookGroups.find(g => g.userData.book === b);
-relabel = () => { for (const g of bookGroups) { const m = g.userData.coverMat; m.map = m.emissiveMap = coverTexture(g.userData.book); m.needsUpdate = true; } };
+relabel = () => { for (const g of bookGroups) { const m = g.userData.spineMat; m.map = m.emissiveMap = spineTexture(g.userData.book); m.needsUpdate = true; } };
 
 /* ---------- shelf props (cosy, a little food) ---------- */
 function prop(w, build){ const g = new T.Group(); build(g); g.userData.w = w; g.userData.target = new T.Vector3(); shelf.add(g); return g; }
@@ -587,13 +605,13 @@ const items = [...bookGroups, ...propGroups];
 const itemId = g => g.userData.book ? g.userData.book.id : g.userData.prop;
 
 /* arrangement: every cell holds a row of items (books and ornaments), saved in this browser only */
-const GAP = 0.02, PAD = 0.04;
+const GAP = 0.006, PAD = 0.03;
 const ORDER = [2, 5, 0, 7, 9, 3, 6, 1, 8, 4];
 const used = (cell, skip) => cell.items.reduce((s, g) => g === skip ? s : s + g.userData.w + GAP, 0);
 const fits = (cell, g) => used(cell, g) + g.userData.w + PAD * 2 <= cell.x1 - cell.x0;
 function defaultLayout(){
   cells.forEach(c => c.items = []);
-  const perCell = Math.max(1, Math.ceil(bookGroups.length / cells.length));
+  const perCell = Math.max(1, Math.ceil(bookGroups.length / 7));
   let bi = 0;
   for (const ci of ORDER) for (let k = 0; k < perCell && bi < bookGroups.length; k++) cells[ci].items.push(bookGroups[bi++]);
   cells.forEach((c, ci) => c.items.push(propGroups[ci]));
@@ -624,7 +642,7 @@ function layoutCell(cell, gapAt = -1, gapW = 0, list = cell.items){
   list.forEach((g, i) => {
     if (i === gapAt) x += gapW + GAP;
     const u = g.userData;
-    if (u.book) u.target.set(x + u.w / 2, cell.y + u.h / 2 - 0.004, -0.07);
+    if (u.book) u.target.set(x + u.w / 2, cell.y + u.h / 2, -0.03);
     else u.target.set(x + u.w / 2, cell.y, -0.02);
     x += u.w + GAP;
   });
@@ -828,11 +846,12 @@ function fit(){
   renderer.setSize(w, h, false);
   const aspect = w / h; camera.aspect = aspect;
   const tan = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
-  const x0 = -3.3, x1 = aspect > 1.25 ? 1.7 : -0.7, y0 = -0.22, y1 = 3.12;
+  /* straight in front of the bookcase, so every spine reads head-on */
+  const x0 = -3.4, x1 = -0.6, y0 = -0.1, y1 = 3.12;
   const halfW = (x1 - x0) / 2, halfH = (y1 - y0) / 2;
   const look = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0);
   const dist = Math.max(halfW / (tan * aspect), halfH / tan) * 1.02;
-  camera.position.set(look.x + 0.25, look.y + 0.15, dist);
+  camera.position.set(look.x, look.y + 0.08, dist);
   camera.lookAt(look);
   camera.updateProjectionMatrix();
 }
@@ -1061,13 +1080,13 @@ function tick(){
       g.rotation.set(-0.06, 0, 0.08 * Math.sin(time * 3));
     } else {
       g.position.lerp(u.target, k);
-      g.rotation.set(u.book ? LEAN : 0, 0, 0);
+      g.rotation.set(0, 0, 0);
     }
     if (!u.book) continue;
     const want = (g === hovered && state === "idle" && !dragging) || (current && u.book === current) ? 1 : 0;
     u.lift += (want - u.lift) * k;
     for (const m of u.mats) m.emissiveIntensity = u.lift * 0.22;
-    u.coverMat.emissiveIntensity = u.lift * 0.12;
+    u.spineMat.emissiveIntensity = u.lift * 0.14;
   }
   /* candles */
   let litCount = 0;
@@ -1108,7 +1127,7 @@ function tick(){
   }
   renderer.render(scene, camera);
 }
-document.fonts?.ready?.then(() => { coverCache.clear(); relabel(); });
+document.fonts?.ready?.then(() => { spineCache.clear(); relabel(); });
 $("loading").hidden = true;
 renderer.setAnimationLoop(tick);
 window.__library = {scene, camera, candles, matchbox, toScreen, strikerRect, bookGroups, propGroups, cells, shelf, renderer, tick, stop:() => renderer.setAnimationLoop(null)};
