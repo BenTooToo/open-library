@@ -1,64 +1,81 @@
-<!DOCTYPE html>
-<html lang="zh">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>赛博图书馆</title>
-<meta name="claude:search" content="A cyberpunk bookshelf page for a personal homepage: recommended books stand as glowing neon spines on dark shelves. Hovering lights a book up; clicking opens its title, author, one-line summary, a short take, a full review and resource links. The interface switches between Chinese, English and French.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Noto+Sans+SC:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="top">
-  <a class="back" id="back" href="../" data-i18n="back">← 返回主页</a>
-  <nav class="langs" aria-label="Language">
-    <button data-lang="zh">中文</button>
-    <button data-lang="en">EN</button>
-    <button data-lang="fr">FR</button>
-  </nav>
-</header>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="本2兔的书房：推荐书单、评价与资源。">
+    <meta name="author" content="Bentootoo">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://bentootoo.com/library.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Bentootoo">
+    <meta property="og:title" content="Library | Bentootoo">
+    <meta property="og:description" content="Bentootoo's reading room: recommended books, reviews and resources.">
+    <meta property="og:url" content="https://bentootoo.github.io/library.html">
+    <meta property="og:image" content="https://bentootoo.github.io/assets/bentootoo-social-preview-20261027.png">
+    <meta name="theme-color" content="#efe4cf">
+    <title>图书馆 | 本2兔</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Noto+Sans+SC:wght@400;700&display=swap">
+    <link rel="stylesheet" href="library/library.css?v=2">
+      <style>
+      .solo-header{position:fixed;top:0;left:0;right:0;z-index:5;height:56px;display:flex;align-items:center;padding:0 20px;background:#efe4cfee}
+      .solo-header a{color:#3b2f27;font:800 15px Nunito,sans-serif;text-decoration:none}
+      body.library-page{--header-height:56px}
+    </style>
+  </head>
+  <body class="library-page">
+    <header class="solo-header">
+      <a href="https://bentootoo.com/">← bentootoo.com</a>
+    </header>
 
-<main>
-  <section class="hero">
-    <h1 id="h-title">赛博图书馆</h1>
-    <p id="h-sub" class="sub"></p>
-    <p id="h-meta" class="meta"></p>
-  </section>
+    <main id="library">
+      <section class="room" id="room" aria-label="Reading room">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div class="card title-card">
+          <h1 id="h-title">书房</h1>
+          <p id="h-sub"></p>
+          <p id="h-meta" class="meta"></p>
+        </div>
+        <p class="card hint" id="hint" aria-live="polite"></p>
+        <p class="tip" id="tip" hidden></p>
+        <p class="loading" id="loading">…</p>
+      </section>
 
-  <section class="case" aria-label="Bookshelf">
-    <div class="sign" aria-hidden="true">LIB//<span>2</span></div>
-    <div class="shelf" id="shelf"></div>
-  </section>
-  <p class="hint" id="hint"></p>
-</main>
+      <section class="list" aria-labelledby="l-list">
+        <h2 id="l-list">书单</h2>
+        <div class="chips" id="chips"></div>
+      </section>
 
-<dialog id="dlg" aria-labelledby="d-title">
-  <nav class="langs d-langs" aria-label="Language">
-    <button data-lang="zh">中文</button>
-    <button data-lang="en">EN</button>
-    <button data-lang="fr">FR</button>
-  </nav>
-  <button class="x" id="d-close" aria-label="Close">×</button>
-  <div class="d-grid">
-    <div class="cover" id="d-cover"><span id="d-cover-t"></span><i id="d-cover-a"></i></div>
-    <div class="d-body">
-      <p class="tag" id="d-sample"></p>
-      <h2 id="d-title"></h2>
-      <p class="by"><span id="l-author"></span> <b id="d-author"></b></p>
-      <h3 id="l-summary"></h3>
-      <p id="d-summary" class="summary"></p>
-      <h3 id="l-note"></h3>
-      <blockquote id="d-note"></blockquote>
-      <h3 id="l-review"></h3>
-      <div id="d-review" class="review"></div>
-      <h3 id="l-res"></h3>
-      <ul id="d-res" class="res"></ul>
-    </div>
-  </div>
-</dialog>
+      <dialog id="dlg" aria-labelledby="d-title">
+        <div class="d-top">
+          <nav class="langs" aria-label="Language">
+            <button type="button" data-lang="zh">中</button>
+            <button type="button" data-lang="en">EN</button>
+            <button type="button" data-lang="fr">FR</button>
+          </nav>
+          <button class="x" id="d-close" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="d-grid">
+          <div class="cover" id="d-cover"><span id="d-cover-t"></span><i id="d-cover-a"></i></div>
+          <div class="d-body">
+            <p class="tag" id="d-sample"></p>
+            <h2 id="d-title"></h2>
+            <p class="by"><span id="l-author"></span> <b id="d-author"></b></p>
+            <h3 id="l-summary"></h3>
+            <p id="d-summary" class="summary"></p>
+            <h3 id="l-note"></h3>
+            <blockquote id="d-note"></blockquote>
+            <h3 id="l-review"></h3>
+            <div id="d-review" class="review"></div>
+            <h3 id="l-res"></h3>
+            <ul id="d-res" class="res"></ul>
+          </div>
+        </div>
+      </dialog>
+    </main>
 
-<script src="books.js"></script>
-<script src="app.js"></script>
-</body>
+    <script src="library/vendor/three.min.js?v=0.158.0" defer></script>
+    <script src="library/books.js?v=2" defer></script>
+    <script src="library/library.js?v=2" defer></script>
+  </body>
 </html>

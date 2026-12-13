@@ -1,5 +1,5 @@
 /*
- * 赛博图书馆 · 书籍数据 / Book data / Données des livres
+ * 本2兔的书房 · 书籍数据 / Book data / Données des livres
  * ------------------------------------------------------------
  * 加一本书：复制下面任意一个 { ... } 块，改内容，放进 BOOKS 数组即可。
  * 每个文字字段都有 zh / en / fr 三个版本；缺了某种语言会自动退回中文。
@@ -7,9 +7,10 @@
  * 字段说明：
  *   id        唯一英文标识，用于链接（例如 #neuromancer 直接打开这本书）
  *   sample    true = 示例条目（页面上会显示“示例”标记），写好真实内容后删掉这一行
- *   color     书脊颜色
+ *   color     书脊颜色（柔和一点的颜色和书房更搭，例如 #d9694f #8fae8b #e2b54a #5f9a92 #6d8db5）
  *   height    书高（0.75 ~ 1，书架上会高低错落）
- *   thick     书脊厚度（像素，约 34 ~ 64）
+ *   书会按顺序摆到书架的格子里；书越多，每格放得越满
+ *   thick     书脊厚度（约 34 ~ 64，越大越厚）
  *   title / author / summary / note / review   书名 / 作者 / 一句话简介 / 本2兔写道 / 详细评价
  *   review    可以写多段，段落之间空一行（\n\n）
  *   resources 资源列表：label 是按钮文字，url 是链接
@@ -17,7 +18,7 @@
 
 window.LIBRARY_CONFIG = {
   owner: { zh: "本2兔", en: "本2兔", fr: "本2兔" },
-  homeUrl: "../",            // “返回主页”按钮指向的地址
+  homeUrl: "index.html",     // 独立使用时“返回主页”的地址（主页内由目录栏负责导航）
   defaultLang: "zh"          // zh | en | fr
 };
 
@@ -25,7 +26,7 @@ window.LIBRARY_BOOKS = [
   {
     id: "neuromancer",
     sample: true,
-    color: "#00e5ff",
+    color: "#5f9a92",
     height: 0.94,
     thick: 52,
     title:   { zh: "神经漫游者", en: "Neuromancer", fr: "Neuromancien" },
@@ -52,7 +53,7 @@ window.LIBRARY_BOOKS = [
   {
     id: "three-body",
     sample: true,
-    color: "#ff2a6d",
+    color: "#d9694f",
     height: 1,
     thick: 60,
     title:   { zh: "三体", en: "The Three-Body Problem", fr: "Le Problème à trois corps" },
@@ -77,7 +78,7 @@ window.LIBRARY_BOOKS = [
   {
     id: "petit-prince",
     sample: true,
-    color: "#f5e400",
+    color: "#e2b54a",
     height: 0.78,
     thick: 36,
     title:   { zh: "小王子", en: "The Little Prince", fr: "Le Petit Prince" },
@@ -102,7 +103,7 @@ window.LIBRARY_BOOKS = [
   {
     id: "frankenstein",
     sample: true,
-    color: "#7cff6b",
+    color: "#8fae8b",
     height: 0.88,
     thick: 46,
     title:   { zh: "弗兰肯斯坦", en: "Frankenstein", fr: "Frankenstein" },
@@ -130,7 +131,7 @@ window.LIBRARY_BOOKS = [
   {
     id: "electric-sheep",
     sample: true,
-    color: "#b26bff",
+    color: "#9a7397",
     height: 0.84,
     thick: 40,
     title:   { zh: "仿生人会梦见电子羊吗？", en: "Do Androids Dream of Electric Sheep?", fr: "Les androïdes rêvent-ils de moutons électriques ?" },
@@ -155,7 +156,7 @@ window.LIBRARY_BOOKS = [
   {
     id: "1984",
     sample: true,
-    color: "#ff8a00",
+    color: "#6d8db5",
     height: 0.9,
     thick: 44,
     title:   { zh: "一九八四", en: "Nineteen Eighty-Four", fr: "1984" },

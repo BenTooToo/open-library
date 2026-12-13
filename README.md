@@ -1,12 +1,25 @@
 # open-library
-personnal library projet
 
-# 赛博图书馆 · Cyber Library
+本2兔的书房：一间低多边形的温暖书房，书架上是推荐书单，点开每本书能看到简介、本2兔写道、详细评价和资源下载。中文 / English / Français。
 
-本2兔的赛博书架：推荐书单、评价与资源，支持中文 / English / Français。
+线上版本在个人主页：https://bentootoo.com/library.html
 
-- 纯静态页面：`index.html` + `style.css` + `app.js` + `books.js`，无需构建，直接用浏览器打开或放到任何静态托管上。
-- **加书只改 `books.js`**：复制一个书的块，填写 zh / en / fr 三种语言的内容。文件开头有字段说明。
-- `LIBRARY_CONFIG.homeUrl` 设置“返回主页”按钮的地址。
-- 每本书可用 `#书的id` 直接打开，例如 `index.html#three-body`。
-- 目前的书籍都是示例条目（`sample: true`），评价为占位文字。
+## 本地预览
+
+纯静态页面，不需要构建：
+
+- 直接双击 `index.html` 用浏览器打开；或者
+- 在这个文件夹里运行 `npx serve .`（或 `python -m http.server`），然后打开终端里给出的地址。改完文件刷新浏览器即可。
+
+## 加书
+
+只改 `library/books.js`：复制一个书的块，填 zh / en / fr 三种语言的内容。文件开头有字段说明。现在的 6 本是示例条目（`sample: true`），评价为占位文字。
+
+## 文件
+
+- `index.html` 独立页面
+- `library/library.js` 3D 书房（three.js r158，放在 `library/vendor/`）
+- `library/library.css` 样式
+- `library/books.js` 书籍数据
+
+主页仓库 `bentootoo.github.io` 里的 `library/` 文件夹与这里保持一致。

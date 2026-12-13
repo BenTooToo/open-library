@@ -1,0 +1,95 @@
+/* 本2兔的书房 · scoped to #library so site themes only restyle the header */
+body.library-page,
+body.library-page.site-themed[data-home-theme]{
+  margin:0;min-height:100vh;color:#3b2f27;color-scheme:light;overflow-x:clip;
+  font:16px/1.6 "Nunito","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:#efe4cf;
+}
+
+#library{
+  --cream:#fff6e6;--paper:#f6ead3;--ink:#3b2f27;--dim:#86735f;
+  --sage:#7fa38f;--terra:#d9694f;--wood:#8a5a3b;--mustard:#e2b54a;
+  position:relative;max-width:1400px;margin:0 auto;
+  padding:calc(var(--header-height,96px) + 14px) clamp(10px,2vw,24px) 48px;color:var(--ink)}
+#library *{box-sizing:border-box;min-width:0}
+#library button{font:inherit;color:inherit;cursor:pointer}
+#library :focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+#library :is(h1,h2,h3){font-family:"Nunito","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);-webkit-text-fill-color:currentColor;background:none;text-shadow:none;letter-spacing:0}
+
+/* room */
+#library .room{position:relative;width:100%;aspect-ratio:16/9;
+  max-height:calc(100svh - var(--header-height,96px) - 28px);min-height:300px;
+  border-radius:22px;overflow:hidden;background:#d9c3a0;
+  box-shadow:0 18px 40px #5a3d2622,0 0 0 1px #8a5a3b22}
+#library .room canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#library .room.holding canvas{touch-action:none;cursor:none}
+#library .room.over-book canvas,#library .room.over-box canvas{cursor:pointer}
+#library .card{background:#fff6e6ee;border-radius:18px;box-shadow:0 6px 18px #5a3d261f}
+#library .title-card{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:14px 20px 12px;width:max-content;max-width:min(360px,30%);text-align:center}
+#library h1{font-size:clamp(24px,3vw,34px);line-height:1.1;margin:0;font-weight:800}
+#library .title-card p{margin:6px 0 0;font-size:15px;line-height:1.45}
+#library .meta{color:var(--dim)}
+#library .hint{position:absolute;left:16px;bottom:16px;margin:0;padding:10px 16px;font-size:15px;max-width:calc(100% - 32px)}
+#library .tip{position:absolute;margin:0;padding:6px 12px;border-radius:12px;background:#3b2f27e6;color:#fff6e6;
+  font-size:14px;pointer-events:none;transform:translate(-50%,calc(-100% - 14px));white-space:nowrap}
+#library .loading{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--dim);font-size:28px}
+#library .loading[hidden]{display:none}
+
+/* book list */
+#library .list{margin:22px 4px 0}
+#library .list h2{font-size:20px;margin:0 0 10px;font-weight:800}
+#library .chips{display:flex;flex-wrap:wrap;gap:10px}
+#library .chips button{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px 6px 8px;
+  border:0;border-radius:14px;background:var(--cream);box-shadow:0 3px 10px #5a3d2614;text-align:start}
+#library .chips button:hover{background:#fff;box-shadow:0 5px 16px #5a3d2626}
+#library .chips i{width:10px;height:30px;border-radius:3px;background:var(--c);flex:none}
+#library .chips small{color:var(--dim);font-size:13px}
+
+/* dialog */
+#library dialog{width:min(900px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:0;border:0;
+  border-radius:24px;color:var(--ink);background:var(--cream);box-shadow:0 30px 80px #3b2f2744}
+#library dialog::backdrop{background:#3b2f2766;backdrop-filter:blur(2px)}
+#library dialog[open]{animation:lib-pop .22s ease-out}
+#library .d-top{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;gap:8px;padding:12px 12px 0}
+#library .langs{display:flex;border-radius:12px;background:var(--paper);padding:3px}
+#library .langs button{background:none;border:0;min-width:44px;min-height:40px;border-radius:9px;padding:0 8px;color:var(--dim);font-weight:800}
+#library .langs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 6px #5a3d261f}
+#library .x{width:46px;height:46px;border:0;border-radius:12px;background:var(--paper);font-size:26px;line-height:1}
+#library .x:hover{background:#f1dcc0}
+#library .d-grid{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px;padding:8px 32px 32px}
+#library .cover{--c:#d9694f;aspect-ratio:2/3;align-self:start;position:sticky;top:70px;
+  display:flex;flex-direction:column;justify-content:space-between;padding:22px 18px 18px 26px;border-radius:6px 14px 14px 6px;
+  background:linear-gradient(90deg,#0000001f 0 10px,#ffffff26 10px 13px,transparent 13px),var(--c);
+  box-shadow:0 12px 24px #3b2f2733}
+#library .cover span{font:800 22px/1.25 "Nunito","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;color:#fff;
+  background:#fff6e626;padding:10px 12px;border-radius:8px}
+#library .cover i{font-style:normal;color:#fffc;font-size:14px}
+#library .d-body h2{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 6px;font-weight:800}
+#library .by{margin:0 0 16px;color:var(--dim)}#library .by b{color:var(--ink)}
+#library .d-body h3{font-size:14px;line-height:1;color:var(--sage);-webkit-text-fill-color:var(--sage);margin:22px 0 8px;font-weight:800}
+#library .summary{font-size:17px;margin:0}
+#library blockquote{margin:0;padding:12px 16px;border-radius:12px;background:var(--paper);font-size:17px}
+#library .review p{margin:0 0 10px}
+#library .res{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+#library .res a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;text-decoration:none;
+  background:var(--terra);color:#fff;font-weight:800;box-shadow:0 3px 0 #a9472f}
+#library .res a:hover{filter:brightness(1.06)}
+#library .res a:active{transform:translateY(2px);box-shadow:0 1px 0 #a9472f}
+#library .res .none{color:var(--dim)}
+#library .tag{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:8px;font-size:13px;background:var(--mustard);color:#3b2f27}
+#library .tag:empty{display:none}
+
+@keyframes lib-pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+
+@media(max-width:760px){
+  #library .room{aspect-ratio:16/11;border-radius:16px}
+  #library .title-card{top:8px;padding:6px 12px;border-radius:12px;max-width:40%}
+  #library h1{font-size:20px}
+  #library .title-card p{font-size:12px;margin-top:2px}
+  #library .title-card #h-sub{display:none}
+  #library .hint{left:10px;bottom:10px;padding:6px 10px;font-size:12px;border-radius:12px;max-width:calc(100% - 20px)}
+  #library .d-grid{grid-template-columns:minmax(0,1fr);padding:8px 18px 22px;gap:18px}
+  #library .cover{position:static;aspect-ratio:auto;min-height:140px;width:min(100%,240px)}
+}
+@media(prefers-reduced-motion:reduce){#library *{animation:none!important;transition:none!important}}
