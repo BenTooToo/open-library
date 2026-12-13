@@ -7,17 +7,17 @@ const CFG = window.LIBRARY_CONFIG || {};
 const UI = {
   zh:{title:"书房",doc:"图书馆 | 本2兔",sub:"{o}的书架：读过的书和想读的书。",count:n=>`共 ${n} 本`,list:"书单",read:"读过的书",toread:"想读的书",
       stRead:"读过",stToread:"想读",reset:"恢复原来的摆放",
-      hintIdle:"点书看简介 · 长按书可以拖动 · 点火柴盒拿一根火柴",hintDrag:"拖到书架上的空位再松手",hintHold:"按住火柴，沿着火柴盒侧面划一下",hintLit:"把火苗靠近烛芯 · 点空白处甩灭",
+      hintIdle:"点书看简介 · 书和摆件都能拖动 · 点火柴盒拿一根火柴",hintDrag:"拖到书架上的空位再松手",hintHold:"按住火柴，沿着火柴盒侧面划一下",hintLit:"把火苗靠近烛芯 · 点空白处甩灭",
       hintOut:"火柴灭了，再拿一根吧",hintAll:"蜡烛都点亮了",tipBox:"拿一根火柴",
       author:"作者",summary:"一句话简介",note:"{o}写道",review:"{o}的详细评价",res:"资源下载",sample:"示例条目",close:"关闭",nogl:"这个浏览器无法显示 3D 书房，可以从下面的书单打开每本书。"},
   en:{title:"Reading room",doc:"Library | Bentootoo",sub:"{o}'s shelf: books read and books to read.",count:n=>`${n} book${n==1?"":"s"}`,list:"Reading list",read:"Books I've read",toread:"Books I want to read",
       stRead:"Read",stToread:"To read",reset:"Put the shelf back in order",
-      hintIdle:"Click a book for its card · Long-press a book to move it · Click the matchbox for a match",hintDrag:"Drop it on any free spot of the shelves",hintHold:"Hold the match and strike it along the side of the box",hintLit:"Bring the flame to a wick · Click empty space to shake it out",
+      hintIdle:"Click a book for its card · Drag books and ornaments around · Click the matchbox for a match",hintDrag:"Drop it on any free spot of the shelves",hintHold:"Hold the match and strike it along the side of the box",hintLit:"Bring the flame to a wick · Click empty space to shake it out",
       hintOut:"The match burned out. Take another one",hintAll:"All the candles are lit",tipBox:"Take a match",
       author:"by",summary:"In one line",note:"{o} writes",review:"{o}'s full review",res:"Resources",sample:"Sample entry",close:"Close",nogl:"This browser can't show the 3D room. Open each book from the list below."},
   fr:{title:"Bibliothèque",doc:"Bibliothèque | Bentootoo",sub:"L'étagère de {o} : livres lus et livres à lire.",count:n=>`${n} livre${n>1?"s":""}`,list:"Liste de lecture",read:"Livres lus",toread:"Livres à lire",
       stRead:"Lu",stToread:"À lire",reset:"Remettre l'étagère en ordre",
-      hintIdle:"Clique sur un livre pour sa fiche · Appui long pour le déplacer · Clique sur la boîte pour une allumette",hintDrag:"Dépose-le sur une place libre de l'étagère",hintHold:"Garde l'allumette et frotte-la le long de la boîte",hintLit:"Approche la flamme d'une mèche · Clique dans le vide pour l'éteindre",
+      hintIdle:"Clique sur un livre pour sa fiche · Fais glisser livres et bibelots · Clique sur la boîte pour une allumette",hintDrag:"Dépose-le sur une place libre de l'étagère",hintHold:"Garde l'allumette et frotte-la le long de la boîte",hintLit:"Approche la flamme d'une mèche · Clique dans le vide pour l'éteindre",
       hintOut:"L'allumette s'est éteinte. Prends-en une autre",hintAll:"Toutes les bougies sont allumées",tipBox:"Prendre une allumette",
       author:"de",summary:"En une phrase",note:"{o} écrit",review:"La critique de {o}",res:"Ressources",sample:"Entrée d'exemple",close:"Fermer",nogl:"Ce navigateur ne peut pas afficher la pièce en 3D. Ouvre chaque livre depuis la liste ci-dessous."}
 };
@@ -36,17 +36,14 @@ const t = k => UI[lang][k].replace("{o}", owner());
 /* ---------- small book card (top right, never blocks the room) ---------- */
 let current = null;
 let onCurrent = () => {};
+const TAGS = window.LIBRARY_TAGS || {};
+let openTag = null;
 function fill(b){
-  $("d-cover").style.setProperty("--c", b.color || "#9e3b2f");
-  const st = $("d-status");
-  st.textContent = b.sample ? t("sample") : b.status === "toread" ? t("stToread") : b.status === "read" ? t("stRead") : "";
-  st.dataset.status = b.status || "";
   $("d-title").textContent = pick(b.title);
-  $("l-author").textContent = t("author");
-  $("d-author").textContent = pick(b.author);
-  $("l-summary").textContent = t("summary");
+  const orig = $("d-orig"), o = b.original || "";
+  orig.textContent = o; orig.hidden = !o || o === pick(b.title);
   $("d-summary").textContent = pick(b.summary);
-  $("s-summary").hidden = !pick(b.summary);
+  $("d-author").textContent = pick(b.author);
   $("l-note").textContent = t("note");
   $("d-note").textContent = pick(b.note);
   $("s-note").hidden = !pick(b.note);
@@ -66,9 +63,27 @@ function fill(b){
     li.append(a); ul.append(li);
   });
   $("s-res").hidden = !res.length;
+  $("d-body").hidden = $("s-note").hidden && $("s-review").hidden && $("s-res").hidden;
+  /* aspect boxes: status first, then the book's kinds; a click shows one short line */
+  const box = $("d-aspects"); box.innerHTML = "";
+  const keys = [b.status === "toread" ? "toread" : "read", ...(b.tags || [])].filter(k => TAGS[k]);
+  if (!keys.includes(openTag)) openTag = null;
+  keys.forEach(k => {
+    const tg = TAGS[k], btn = document.createElement("button");
+    btn.type = "button"; btn.className = "aspect"; btn.style.setProperty("--c", tg.color || "#3a2418");
+    btn.textContent = (tg.glyph || "•") + "\uFE0E";
+    btn.title = pick(tg.label); btn.setAttribute("aria-label", pick(tg.label));
+    btn.setAttribute("aria-pressed", String(openTag === k));
+    btn.addEventListener("click", () => { openTag = openTag === k ? null : k; fill(b); });
+    box.append(btn);
+  });
+  const note = $("d-aspect-note");
+  if (openTag) { const tg = TAGS[openTag]; note.innerHTML = ""; const strong = document.createElement("b"); strong.textContent = pick(tg.label); note.append(strong, " · " + pick(tg.note)); }
+  note.hidden = !openTag;
 }
 const pop = $("dlg");
 function openBook(b){
+  if (current !== b) openTag = null;
   current = b; fill(b);
   pop.hidden = false;
   pop.classList.remove("pop-in"); void pop.offsetWidth; pop.classList.add("pop-in");
@@ -83,8 +98,9 @@ function closeBook(){
   onCurrent();
 }
 $("d-close").addEventListener("click", closeBook);
-pop.querySelector(".langs").addEventListener("click", e => {
-  const l = e.target.closest("button")?.dataset.lang;
+/* standalone page only: the site header has its own language switch */
+for (const btn of document.querySelectorAll("[data-lib-lang]")) btn.addEventListener("click", () => {
+  const l = btn.dataset.libLang;
   if (!UI[l]) return;
   try { localStorage.setItem(LANG_KEY, l); } catch {}
   root.lang = HTML_LANG[l];
@@ -124,8 +140,8 @@ function render(){
   $("l-toread").textContent = t("toread");
   $("reset").textContent = t("reset");
   $("d-close").setAttribute("aria-label", t("close"));
-  for (const b of pop.querySelectorAll(".langs button"))
-    b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  for (const b of document.querySelectorAll("[data-lib-lang]"))
+    b.setAttribute("aria-pressed", String(b.dataset.libLang === lang));
   renderChips();
   setHint();
   relabel();
@@ -509,7 +525,7 @@ const groupOf = b => bookGroups.find(g => g.userData.book === b);
 relabel = () => { for (const g of bookGroups) { g.userData.spineMat.map = g.userData.spineMat.emissiveMap = spineTexture(g.userData.book); g.userData.spineMat.needsUpdate = true; } };
 
 /* ---------- shelf props (cosy, a little food) ---------- */
-function prop(w, build){ const g = new T.Group(); build(g); g.userData.w = w; shelf.add(g); return g; }
+function prop(w, build){ const g = new T.Group(); build(g); g.userData.w = w; g.userData.target = new T.Vector3(); shelf.add(g); return g; }
 const plant = () => prop(0.2, g => herbPot(g, 0, 0, 0, 1.2));
 const jars = () => prop(0.24, g => {
   [[-0.06, "#d9822b", 0.13], [0.06, "#7a2f4a", 0.1]].forEach(([x, c, hh]) => {
@@ -552,60 +568,58 @@ const flatStack = () => prop(0.24, g => {
   const handle = add(new T.TorusGeometry(0.014, 0.004, 6, 12), C.cream, 0.053, 0.118, 0, g); handle.rotation.y = Math.PI / 2; void c;
 });
 const PROPS = [plant, flatStack, jars, globe, appleBowl, hourglass, plant, jars, flatStack, appleBowl];
-cells.forEach((cell, ci) => { cell.props.push(PROPS[ci % PROPS.length]()); });
+/* shelf ornaments can be dragged like books; each keeps a stable id for the saved arrangement */
+const propGroups = cells.map((cell, ci) => { const p = PROPS[ci % PROPS.length](); p.userData.prop = "p" + ci; return p; });
+const items = [...bookGroups, ...propGroups];
+const itemId = g => g.userData.book ? g.userData.book.id : g.userData.prop;
 
-/* arrangement: books per cell, saved in this browser only */
+/* arrangement: every cell holds a row of items (books and ornaments), saved in this browser only */
 const GAP = 0.006, PAD = 0.03;
 const ORDER = [2, 5, 0, 7, 9, 3, 6, 1, 8, 4];
-const propW = cell => cell.props.reduce((s, p) => s + p.userData.w, 0);
-const used = (cell, skip) => cell.books.reduce((s, g) => g === skip ? s : s + g.userData.w + GAP, 0);
-const fits = (cell, g) => used(cell, g) + g.userData.w + propW(cell) + PAD * 2 <= cell.x1 - cell.x0;
+const used = (cell, skip) => cell.items.reduce((s, g) => g === skip ? s : s + g.userData.w + GAP, 0);
+const fits = (cell, g) => used(cell, g) + g.userData.w + PAD * 2 <= cell.x1 - cell.x0;
 function defaultLayout(){
-  cells.forEach(c => c.books = []);
+  cells.forEach(c => c.items = []);
   const perCell = Math.max(1, Math.ceil(bookGroups.length / 7));
   let bi = 0;
-  for (const ci of ORDER) for (let k = 0; k < perCell && bi < bookGroups.length; k++) cells[ci].books.push(bookGroups[bi++]);
-  for (; bi < bookGroups.length; bi++) { const c = cells.find(c => fits(c, bookGroups[bi])); (c || cells[0]).books.push(bookGroups[bi]); }
+  for (const ci of ORDER) for (let k = 0; k < perCell && bi < bookGroups.length; k++) cells[ci].items.push(bookGroups[bi++]);
+  cells.forEach((c, ci) => c.items.push(propGroups[ci]));
+  for (; bi < bookGroups.length; bi++) { const c = cells.find(c => fits(c, bookGroups[bi])) || cells[0]; c.items.splice(c.items.length - 1, 0, bookGroups[bi]); }
 }
 function loadLayout(){
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SHELF_KEY) || "null"); } catch {}
   if (!Array.isArray(saved) || saved.length !== cells.length) { defaultLayout(); return false; }
-  cells.forEach(c => c.books = []);
+  cells.forEach(c => c.items = []);
   const placed = new Set();
   saved.forEach((ids, ci) => (Array.isArray(ids) ? ids : []).forEach(id => {
-    const g = bookGroups.find(x => x.userData.book.id === id);
-    if (g && !placed.has(g) && fits(cells[ci], g)) { cells[ci].books.push(g); placed.add(g); }
+    const g = items.find(x => itemId(x) === id);
+    if (g && !placed.has(g) && fits(cells[ci], g)) { cells[ci].items.push(g); placed.add(g); }
   }));
-  for (const g of bookGroups) if (!placed.has(g)) { const c = ORDER.map(i => cells[i]).find(c => fits(c, g)) || cells.find(c => fits(c, g)) || cells[0]; c.books.push(g); }
+  for (const g of items) if (!placed.has(g)) { const c = ORDER.map(i => cells[i]).find(c => fits(c, g)) || cells.find(c => fits(c, g)) || cells[0]; c.items.push(g); }
   return true;
 }
 function saveLayout(){
-  try { localStorage.setItem(SHELF_KEY, JSON.stringify(cells.map(c => c.books.map(g => g.userData.book.id)))); } catch {}
+  try { localStorage.setItem(SHELF_KEY, JSON.stringify(cells.map(c => c.items.map(itemId)))); } catch {}
   $("reset").hidden = false;
 }
-/* place books from the left; props sit at the right end, or in the middle of an empty cell */
+/* items line up from the left; a cell holding only ornaments keeps them centred */
 function layoutCell(cell, gapAt = -1, gapW = 0){
-  let x = cell.x0 + PAD;
-  cell.books.forEach((g, i) => {
+  const onlyProps = gapAt < 0 && cell.items.every(g => !g.userData.book);
+  const total = cell.items.reduce((s, g) => s + g.userData.w + GAP, 0) - GAP;
+  let x = onlyProps ? (cell.x0 + cell.x1) / 2 - total / 2 : cell.x0 + PAD;
+  cell.items.forEach((g, i) => {
     if (i === gapAt) x += gapW + GAP;
     const u = g.userData;
-    u.target.set(x + u.w / 2, cell.y + u.h / 2, -0.03);
+    if (u.book) u.target.set(x + u.w / 2, cell.y + u.h / 2, -0.03);
+    else u.target.set(x + u.w / 2, cell.y, -0.02);
     x += u.w + GAP;
   });
-  if (cell.books.length || gapAt >= 0) {
-    let px = cell.x1 - PAD;
-    for (const p of cell.props) { px -= p.userData.w; p.position.set(px + p.userData.w / 2, cell.y, -0.02); }
-  } else {
-    const total = propW(cell);
-    let px = (cell.x0 + cell.x1) / 2 - total / 2;
-    for (const p of cell.props) { p.position.set(px + p.userData.w / 2, cell.y, -0.02); px += p.userData.w; }
-  }
 }
 const layoutAll = () => cells.forEach(c => layoutCell(c));
 $("reset").hidden = !loadLayout();
 layoutAll();
-for (const g of bookGroups) g.position.copy(g.userData.target);
+for (const g of items) g.position.copy(g.userData.target);
 $("reset").addEventListener("click", () => {
   try { localStorage.removeItem(SHELF_KEY); } catch {}
   defaultLayout(); layoutAll(); $("reset").hidden = true;
@@ -828,10 +842,10 @@ function setRay(){
 }
 function pick3D(){
   setRay();
-  const hits = ray.intersectObjects([...bookGroups, matchbox], true);
+  const hits = ray.intersectObjects([...items, matchbox], true);
   for (const h of hits) {
     let o = h.object;
-    while (o && !o.userData.book && o !== matchbox) o = o.parent;
+    while (o && !o.userData.book && !o.userData.prop && o !== matchbox) o = o.parent;
     if (o) return o;
   }
   return null;
@@ -842,6 +856,7 @@ function setHover(obj){
   const book = obj && obj.userData.book ? obj : null;
   hovered = book;
   roomEl.classList.toggle("over-book", !!book && state === "idle");
+  roomEl.classList.toggle("over-prop", !!(obj && obj.userData.prop) && state === "idle");
   roomEl.classList.toggle("over-box", obj === matchbox && state === "idle");
   if (state === "idle" && !dragging && (book || obj === matchbox)) {
     tip.textContent = book ? pick(book.userData.book.title) : t("tipBox");
@@ -868,8 +883,8 @@ function localPointer(e){
   pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top;
 }
 
-/* long-press to drag a book, a plain click opens its card */
-const LONG = 320, SLOP = 8;
+/* drag books and ornaments straight away; a click without moving opens a book's card */
+const SLOP = 6;
 let press = null, drag = null;
 const dragPlane = new T.Plane(new T.Vector3(0, 0, 1), 0);
 const hitP = new T.Vector3();
@@ -885,12 +900,12 @@ function cellAt(p){
 function startDrag(){
   const g = press.g;
   press.dragging = true;
-  const from = cells.find(c => c.books.includes(g));
-  drag = {g, from, index:from.books.indexOf(g), cell:null, at:-1};
-  from.books.splice(drag.index, 1);
+  const from = cells.find(c => c.items.includes(g));
+  drag = {g, from, index:from.items.indexOf(g), cell:null, at:-1};
+  from.items.splice(drag.index, 1);
+  layoutCell(from);
   dragging = true; roomEl.classList.add("dragging");
   tip.hidden = true; setHint();
-  navigator.vibrate?.(12);
   moveDrag();
 }
 function moveDrag(){
@@ -900,14 +915,14 @@ function moveDrag(){
   if (!ray.ray.intersectPlane(dragPlane, hitP)) return;
   const p = shelf.worldToLocal(hitP.clone());
   const u = drag.g.userData;
-  u.target.set(p.x, p.y, 0.3);
+  u.target.set(p.x, p.y - (u.book ? 0 : 0.08), 0.3);
   const prev = drag.cell;
   const c = cellAt(p);
   drag.cell = c && fits(c, drag.g) ? c : null;
   drag.at = -1;
   if (drag.cell) {
     let i = 0, x = drag.cell.x0 + PAD;
-    for (const b of drag.cell.books) { if (p.x < x + b.userData.w / 2) break; x += b.userData.w + GAP; i++; }
+    for (const b of drag.cell.items) { if (p.x < x + b.userData.w / 2) break; x += b.userData.w + GAP; i++; }
     drag.at = i;
   }
   if (prev && prev !== drag.cell) layoutCell(prev);
@@ -915,22 +930,22 @@ function moveDrag(){
 }
 function endDrag(cancel){
   const {g, from, index} = drag;
-  if (!cancel && drag.cell) drag.cell.books.splice(drag.at, 0, g);
-  else from.books.splice(index, 0, g);
+  if (!cancel && drag.cell) drag.cell.items.splice(drag.at, 0, g);
+  else from.items.splice(index, 0, g);
   if (drag.cell && drag.cell !== from) layoutCell(drag.cell);
   layoutAll();
   if (!cancel && drag.cell) saveLayout();
   drag = null; dragging = false; roomEl.classList.remove("dragging");
   setHint();
 }
-function clearPress(){ if (press) clearTimeout(press.timer); press = null; }
+function clearPress(){ press = null; }
 
 canvas.addEventListener("pointermove", e => {
   const px = pointer.x;
   localPointer(e); pointer.inside = true;
   if (press) {
     if (press.dragging) { moveDrag(); return; }
-    if (Math.hypot(e.clientX - press.cx, e.clientY - press.cy) > SLOP) { press.moved = true; clearTimeout(press.timer); }
+    if (Math.hypot(e.clientX - press.cx, e.clientY - press.cy) > SLOP) { press.moved = true; if (press.g) { startDrag(); return; } }
   }
   if (state === "idle") { if (!press) setHover(pick3D()); return; }
   placeMatch();
@@ -952,10 +967,10 @@ canvas.addEventListener("pointerdown", e => {
   if (state === "idle") {
     const obj = pick3D();
     if (obj === matchbox) { outRecently = false; setState("holding"); placeMatch(); lastPX = null; e.preventDefault(); return; }
-    if (obj && obj.userData.book) {
+    if (obj && (obj.userData.book || obj.userData.prop)) {
       clearPress();
-      press = {g:obj, cx:e.clientX, cy:e.clientY, t0:performance.now(), moved:false, dragging:false, id:e.pointerId};
-      press.timer = setTimeout(() => { if (press && !press.moved) startDrag(); }, LONG);
+      press = {g:obj, cx:e.clientX, cy:e.clientY, moved:false, dragging:false, id:e.pointerId};
+      setHover(null);
       try { canvas.setPointerCapture(e.pointerId); } catch {}
       return;
     }
@@ -972,12 +987,12 @@ canvas.addEventListener("pointerup", e => {
   const p = press; clearPress();
   if (p.dragging) { endDrag(false); localPointer(e); setHover(pick3D()); return; }
   if (p.moved) return;
-  if (p.g) { openBook(p.g.userData.book); }
-  else closeBook();
+  if (p.g?.userData.book) openBook(p.g.userData.book);
+  else if (!p.g) closeBook();
 });
 canvas.addEventListener("pointercancel", () => { if (press?.dragging) endDrag(true); clearPress(); });
 canvas.addEventListener("contextmenu", e => { if (press || dragging) e.preventDefault(); });
-canvas.addEventListener("touchmove", e => { if (dragging || (press && press.g && !press.moved)) e.preventDefault(); }, {passive:false});
+canvas.addEventListener("touchmove", e => { if (dragging || (press && press.g)) e.preventDefault(); }, {passive:false});
 window.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (dragging) { clearPress(); endDrag(true); return; }
@@ -1011,26 +1026,22 @@ function tick(){
   });
   fireLight.intensity = 1.5 + 0.3 * Math.sin(time * 9 * sp) * Math.sin(time * 4.3 * sp);
   fireGlow.material.opacity = 0.5 + 0.12 * Math.sin(time * 6 * sp);
-  /* books: slide to their slot, ease out when hovered, pressed or open */
+  /* items slide to their slot; a hovered or open book only gets a soft highlight */
   const k = Math.min(1, dt * 12);
-  for (const g of bookGroups) {
+  for (const g of items) {
     const u = g.userData;
-    const isDrag = drag && drag.g === g;
-    const pressing = press && press.g === g && !press.moved && !press.dragging;
-    const want = isDrag ? 1 : (g === hovered && state === "idle") || (current && u.book === current) || pressing ? 1 : 0;
-    u.lift += (want - u.lift) * k;
-    u.press = pressing ? Math.min(1, (performance.now() - press.t0) / LONG) : 0;
-    const l = u.lift;
-    if (isDrag) {
+    if (drag && drag.g === g) {
       g.position.lerp(u.target, Math.min(1, dt * 20));
-      g.rotation.set(-0.08, 0, 0.12 * Math.sin(time * 3));
+      g.rotation.set(-0.06, 0, 0.08 * Math.sin(time * 3));
     } else {
-      tmp.set(u.target.x, u.target.y + l * 0.03 + u.press * 0.02, u.target.z + l * 0.12 + u.press * 0.06);
-      g.position.lerp(tmp, k);
-      g.rotation.set(-l * 0.06, 0, 0);
+      g.position.lerp(u.target, k);
+      g.rotation.set(0, 0, 0);
     }
-    for (const m of u.mats) m.emissiveIntensity = l * 0.35;
-    u.spineMat.emissiveIntensity = l * 0.22;
+    if (!u.book) continue;
+    const want = (g === hovered && state === "idle" && !dragging) || (current && u.book === current) ? 1 : 0;
+    u.lift += (want - u.lift) * k;
+    for (const m of u.mats) m.emissiveIntensity = u.lift * 0.22;
+    u.spineMat.emissiveIntensity = u.lift * 0.14;
   }
   /* candles */
   let litCount = 0;
@@ -1074,6 +1085,6 @@ function tick(){
 document.fonts?.ready?.then(() => { spineCache.clear(); relabel(); });
 $("loading").hidden = true;
 renderer.setAnimationLoop(tick);
-window.__library = {scene, camera, candles, matchbox, toScreen, strikerRect, bookGroups, cells, shelf, renderer, tick, stop:() => renderer.setAnimationLoop(null)};
+window.__library = {scene, camera, candles, matchbox, toScreen, strikerRect, bookGroups, propGroups, cells, shelf, renderer, tick, stop:() => renderer.setAnimationLoop(null)};
 }
 }

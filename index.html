@@ -16,16 +16,24 @@
     <meta name="theme-color" content="#efe4cf">
     <title>图书馆 | 本2兔</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Serif+SC:wght@600;700&family=Nunito:wght@600;800&family=Noto+Sans+SC:wght@400;700&display=swap">
-    <link rel="stylesheet" href="library/library.css?v=3">
+    <link rel="stylesheet" href="library/library.css?v=4">
       <style>
       .solo-header{position:fixed;top:0;left:0;right:0;z-index:5;height:56px;display:flex;align-items:center;padding:0 20px;background:#efe4cfee}
       .solo-header a{color:#3b2f27;font:800 15px Nunito,sans-serif;text-decoration:none}
       body.library-page{--header-height:56px}
+      .solo-langs{margin-left:auto;display:flex;gap:2px;padding:3px;border-radius:9px;background:#e3d3b4}
+      .solo-langs button{border:0;background:none;min-width:42px;min-height:34px;border-radius:7px;font:800 14px Nunito,sans-serif;color:#86735f;cursor:pointer}
+      .solo-langs button[aria-pressed=true]{background:#f6ecd6;color:#3b2f27}
     </style>
   </head>
   <body class="library-page">
     <header class="solo-header">
       <a href="https://bentootoo.com/">← bentootoo.com</a>
+      <nav class="solo-langs" aria-label="Language">
+        <button type="button" data-lib-lang="zh">中</button>
+        <button type="button" data-lib-lang="en">EN</button>
+        <button type="button" data-lib-lang="fr">FR</button>
+      </nav>
     </header>
 
     <main id="library">
@@ -53,31 +61,23 @@
       </section>
 
       <aside class="pop" id="dlg" role="dialog" aria-labelledby="d-title" hidden>
-        <div class="p-top">
-          <i class="p-swatch" id="d-cover"></i>
-          <div class="p-head">
-            <p class="tag" id="d-status"></p>
-            <h2 id="d-title"></h2>
-            <p class="by"><span id="l-author"></span> <b id="d-author"></b></p>
-          </div>
-          <button class="x" id="d-close" type="button" aria-label="Close">×</button>
-        </div>
+        <button class="x" id="d-close" type="button" aria-label="Close">×</button>
+        <h2 id="d-title"></h2>
+        <p class="orig" id="d-orig" hidden></p>
+        <p class="sub" id="d-summary"></p>
+        <p class="by" id="d-author"></p>
         <div class="p-body" id="d-body">
-          <section id="s-summary"><h3 id="l-summary"></h3><p id="d-summary" class="summary"></p></section>
-          <section id="s-note"><h3 id="l-note"></h3><blockquote id="d-note"></blockquote></section>
-          <section id="s-review"><h3 id="l-review"></h3><div id="d-review" class="review"></div></section>
-          <section id="s-res"><h3 id="l-res"></h3><ul id="d-res" class="res"></ul></section>
+          <section id="s-note" hidden><h3 id="l-note"></h3><blockquote id="d-note"></blockquote></section>
+          <section id="s-review" hidden><h3 id="l-review"></h3><div id="d-review" class="review"></div></section>
+          <section id="s-res" hidden><h3 id="l-res"></h3><ul id="d-res" class="res"></ul></section>
         </div>
-        <nav class="langs" aria-label="Language">
-          <button type="button" data-lang="zh">中</button>
-          <button type="button" data-lang="en">EN</button>
-          <button type="button" data-lang="fr">FR</button>
-        </nav>
+        <div class="aspects" id="d-aspects"></div>
+        <p class="aspect-note" id="d-aspect-note" hidden></p>
       </aside>
     </main>
 
     <script src="library/vendor/three.min.js?v=0.158.0" defer></script>
-    <script src="library/books.js?v=3" defer></script>
-    <script src="library/library.js?v=3" defer></script>
+    <script src="library/books.js?v=4" defer></script>
+    <script src="library/library.js?v=4" defer></script>
   </body>
 </html>
