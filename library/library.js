@@ -139,7 +139,7 @@ function setHint(){
   const k = dragging ? "hintDrag" : allLit && state !== "lit" ? "hintAll" : state === "holding" ? "hintHold" : state === "lit" ? "hintLit" : (outRecently ? "hintOut" : "hintIdle");
   $("hint").textContent = t(k);
 }
-let relabel = () => {};
+let relabel = () => {}, relabelOpen = () => {};
 function render(){
   lang = getLang();
   document.title = t("doc");
@@ -155,7 +155,7 @@ function render(){
     b.setAttribute("aria-pressed", String(b.dataset.libLang === lang));
   renderChips();
   setHint();
-  relabel();
+  relabel(); relabelOpen();
   if (current) fill(current);
 }
 new MutationObserver(render).observe(root, {attributes:true, attributeFilter:["lang"]});
@@ -641,13 +641,16 @@ function layoutCell(cell, gapAt = -1, gapW = 0, list = cell.items){
   const onlyProps = gapAt < 0 && list.every(g => !g.userData.book);
   const total = list.reduce((s, g) => s + g.userData.w + GAP, 0) - GAP;
   let x = onlyProps ? (cell.x0 + cell.x1) / 2 - total / 2 : cell.x0 + PAD;
+  let gapX = null;
   list.forEach((g, i) => {
-    if (i === gapAt) x += gapW + GAP;
+    if (i === gapAt) { gapX = x + gapW / 2; x += gapW + GAP; }
     const u = g.userData;
     if (u.book) u.target.set(x + u.w / 2, cell.y + u.h / 2, -0.03);
     else u.target.set(x + u.w / 2, cell.y, -0.02);
     x += u.w + GAP;
   });
+  if (gapAt >= list.length) gapX = x + gapW / 2;
+  return gapX;
 }
 const layoutAll = () => cells.forEach(c => layoutCell(c));
 $("reset").hidden = !loadLayout();
@@ -838,6 +841,107 @@ function puff(pos, color = "#d9cbb8", n = 5, spread = 0.03){
   }
 }
 
+
+/* ---------- an opened copy of the chosen book, held in front of the shelf ---------- */
+const PW = 0.4, PH = 0.54;
+const openBk = new T.Group(); openBk.visible = false; scene.add(openBk);
+const obBoardMat = toon(C.madder);
+const obRight = new T.Group(); openBk.add(obRight);
+ol(add(new T.BoxGeometry(PW + 0.02, PH + 0.02, 0.012), obBoardMat, PW / 2, 0, -0.018, obRight), 0.004);
+add(new T.BoxGeometry(PW, PH, 0.02), pageMat, PW / 2 - 0.004, 0, -0.004, obRight);
+const rightPage = add(new T.PlaneGeometry(PW - 0.01, PH - 0.01), new T.MeshBasicMaterial({color:"#ffffff"}), PW / 2 - 0.004, 0, 0.0065, obRight);
+const hinge = new T.Group(); openBk.add(hinge);
+ol(add(new T.BoxGeometry(PW + 0.02, PH + 0.02, 0.012), obBoardMat, PW / 2, 0, 0.026, hinge), 0.004);
+add(new T.BoxGeometry(PW, PH, 0.012), pageMat, PW / 2 - 0.004, 0, 0.013, hinge);
+const leftPage = add(new T.PlaneGeometry(PW - 0.01, PH - 0.01), new T.MeshBasicMaterial({color:"#ffffff"}), PW / 2 - 0.004, 0, 0.0065, hinge);
+leftPage.rotation.y = Math.PI;
+const coverFace = add(new T.PlaneGeometry(PW + 0.02, PH + 0.02), new T.MeshBasicMaterial({color:"#ffffff"}), PW / 2, 0, 0.0325, hinge);
+function pageTex(draw){
+  return canvasTex(560, 756, (g, w, h) => {
+    g.fillStyle = "#f4e8cc"; g.fillRect(0, 0, w, h);
+    draw(g, w, h);
+  });
+}
+function wrapLines(g, text, maxW){
+  const out = [];
+  for (const para of text.split("\n")) {
+    const cjk = hasCJK(para), tokens = cjk ? [...para] : para.split(" ");
+    let line = "";
+    for (const tk of tokens) {
+      const t2 = line ? (cjk ? line + tk : line + " " + tk) : tk;
+      if (g.measureText(t2).width <= maxW || !line) line = t2; else { out.push(line); line = tk; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+const BODY = '500 {s}px "Cormorant Garamond", "Noto Serif SC", "Songti SC", STSong, "SimSun", Georgia, serif';
+function drawOpenPages(b){
+  const ink = "#3a2418", faint = "#8a7560", red = C.madder;
+  /* left page: a title page with a small ornament */
+  const L = pageTex((g, w, h) => {
+    const sh = g.createLinearGradient(w - 60, 0, w, 0); sh.addColorStop(0, "rgba(90,60,30,0)"); sh.addColorStop(1, "rgba(90,60,30,.22)");
+    g.fillStyle = sh; g.fillRect(w - 60, 0, 60, h);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = red; g.font = SERIF.replace("{s}", 44);
+    const tl = wrapLines(g, pick(b.title), w - 140);
+    tl.forEach((l, i) => g.fillText(l, w / 2, 250 + (i - (tl.length - 1) / 2) * 54));
+    let y = 250 + tl.length * 27 + 30;
+    if (b.original && b.original !== pick(b.title)) { g.fillStyle = faint; g.font = "italic " + BODY.replace("{s}", 26); wrapLines(g, b.original, w - 160).forEach(l => { g.fillText(l, w / 2, y); y += 32; }); }
+    g.fillStyle = C.gold; g.fillRect(w / 2 - 40, y + 18, 80, 2);
+    g.beginPath(); g.moveTo(w / 2, y + 10); g.lineTo(w / 2 + 8, y + 19); g.lineTo(w / 2, y + 28); g.lineTo(w / 2 - 8, y + 19); g.fill();
+    g.fillStyle = ink; g.font = BODY.replace("{s}", 28); g.fillText(pick(b.author), w / 2, y + 70);
+  });
+  /* right page: lines from the book, or its one-line summary when none are given yet */
+  const quotes = (b.quotes || []).map(pick).filter(Boolean);
+  const R = pageTex((g, w, h) => {
+    const sh = g.createLinearGradient(0, 0, 60, 0); sh.addColorStop(0, "rgba(90,60,30,.22)"); sh.addColorStop(1, "rgba(90,60,30,0)");
+    g.fillStyle = sh; g.fillRect(0, 0, 60, h);
+    g.textAlign = "left"; g.textBaseline = "alphabetic";
+    const x0 = 80, maxW = w - 150;
+    let y = 120;
+    const body = quotes.length ? quotes : [pick(b.summary)];
+    g.font = BODY.replace("{s}", 30);
+    body.forEach((q, qi) => {
+      if (qi) { g.fillStyle = C.gold; g.textAlign = "center"; g.fillText("❦", w / 2, y + 6); g.textAlign = "left"; y += 56; }
+      g.fillStyle = quotes.length ? ink : faint;
+      g.font = (quotes.length ? "" : "italic ") + BODY.replace("{s}", 30);
+      for (const l of wrapLines(g, q, maxW)) { if (y > h - 90) break; g.fillText(l, x0, y); y += 44; }
+      y += 18;
+    });
+    g.fillStyle = faint; g.font = BODY.replace("{s}", 22); g.textAlign = "center"; g.fillText("·", w / 2, h - 50);
+  });
+  for (const [m, tx] of [[leftPage, L], [rightPage, R]]) { m.material.map?.dispose(); m.material.map = tx; m.material.needsUpdate = true; }
+  coverFace.material.color.set(b.color || C.madder); coverFace.material.needsUpdate = true;
+  obBoardMat.color.set(b.color || C.madder);
+}
+let obState = {t:0, target:0, book:null};
+function showOpenBook(b){
+  if (b) { if (obState.book !== b) { drawOpenPages(b); obState.t = 0; } obState.book = b; obState.target = 1; openBk.visible = true; }
+  else obState.target = 0;
+}
+onCurrent = () => showOpenBook(current);
+relabelOpen = () => { if (obState.book) drawOpenPages(obState.book); };
+const camDir = new T.Vector3(), camUp = new T.Vector3(), camRight = new T.Vector3();
+function placeOpenBook(dt){
+  const o = obState;
+  o.t += Math.sign(o.target - o.t) * Math.min(Math.abs(o.target - o.t), dt / 0.7);
+  if (o.t <= 0 && o.target === 0) { openBk.visible = false; o.book = null; return; }
+  const e = o.t * o.t * (3 - 2 * o.t);
+  /* keep it a fixed size on screen, a little left of centre so the card stays clear */
+  const tan = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+  const d = Math.max(1.9, (PW * 2 * 1.25) / (2 * tan * camera.aspect), (PH * 1.35) / (2 * tan));
+  camera.getWorldDirection(camDir);
+  camUp.set(0, 1, 0).applyQuaternion(camera.quaternion); camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
+  const shift = camera.aspect > 1.2 ? -0.12 * d * tan * camera.aspect : 0;
+  openBk.position.copy(camera.position).addScaledVector(camDir, d).addScaledVector(camRight, shift).addScaledVector(camUp, -0.04 * d * tan - (1 - e) * 0.3);
+  openBk.quaternion.copy(camera.quaternion);
+  openBk.scale.setScalar(0.6 + 0.4 * e);
+  /* the cover swings open over the first part, then stays flat */
+  const open = Math.min(1, Math.max(0, (o.t - 0.25) / 0.75));
+  hinge.rotation.y = -Math.PI * (open * open * (3 - 2 * open));
+}
+
 /* ---------- layout, picking ---------- */
 const ray = new T.Raycaster(), ndc = new T.Vector2();
 const pointer = {x:0, y:0, inside:false};
@@ -930,6 +1034,21 @@ function cellAt(p){
   }
   return bd < 0.25 ? best : null;
 }
+/* a faint copy of the carried item shows where it will land */
+const ghostMat = new T.MeshBasicMaterial({color:"#fff1d2", transparent:true, opacity:0.38, depthWrite:false});
+let ghost = null;
+function makeGhost(g){
+  const keep = g.userData; g.userData = {};
+  const gh = g.clone(true);
+  g.userData = keep;
+  gh.traverse(o => {
+    if (o.isSprite || o.userData.outline) o.visible = false;
+    else if (o.isMesh) { o.material = ghostMat; o.raycast = noPick; }
+  });
+  gh.visible = false; shelf.add(gh);
+  return gh;
+}
+function dropGhost(){ if (ghost) { shelf.remove(ghost); ghost = null; } }
 function startDrag(){
   const g = press.g;
   press.dragging = true;
@@ -937,6 +1056,7 @@ function startDrag(){
   drag = {g, from, index:from.items.indexOf(g), cell:null, at:-1};
   from.items.splice(drag.index, 1);
   layoutCell(from);
+  dropGhost(); ghost = makeGhost(g);
   dragging = true; roomEl.classList.add("dragging");
   tip.hidden = true; setHint();
   moveDrag();
@@ -968,11 +1088,17 @@ function moveDrag(){
   }
   if (prev && prev !== drag.cell) layoutCell(prev);
   if (hadSwap && !drag.swap) layoutCell(drag.from);
+  let gx = null;
   if (drag.swap) {
-    layoutCell(c, drag.at, u.w, c.items.filter(x => x !== drag.swap));
+    gx = layoutCell(c, drag.at, u.w, c.items.filter(x => x !== drag.swap));
     const back = drag.from.items.slice(); back.splice(drag.index, 0, drag.swap);
     layoutCell(drag.from, -1, 0, back);
-  } else if (drag.cell) layoutCell(drag.cell, drag.at, u.w);
+  } else if (drag.cell) gx = layoutCell(drag.cell, drag.at, u.w);
+  if (ghost) {
+    ghost.visible = gx !== null;
+    ghost.rotation.set(0, 0, 0);
+    if (gx !== null) ghost.position.set(gx, u.book ? drag.cell.y + u.h / 2 : drag.cell.y, u.book ? -0.03 : -0.02);
+  }
 }
 function endDrag(cancel){
   const {g, from, index} = drag;
@@ -982,6 +1108,7 @@ function endDrag(cancel){
   else from.items.splice(index, 0, g);
   layoutAll();
   if (ok) saveLayout();
+  dropGhost();
   drag = null; dragging = false; roomEl.classList.remove("dragging");
   setHint();
 }
@@ -1090,6 +1217,7 @@ function tick(){
     for (const m of u.mats) m.emissiveIntensity = u.lift * 0.22;
     u.spineMat.emissiveIntensity = u.lift * 0.14;
   }
+  placeOpenBook(raw > 0.1 ? 0.1 : raw);
   /* candles */
   let litCount = 0;
   head.getWorldPosition(headPos);

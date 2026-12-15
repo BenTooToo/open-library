@@ -8,6 +8,7 @@
  *   id        唯一英文标识，用于链接（例如 library.html#animal-farm 直接打开这本书）
  *   status    "read" 读过 / "toread" 想读
  *   original  书的原文标题（原书不是中文时填写），在书卡里以淡色斜体显示
+ *   quotes    翻开书时右页印的句子（可选，每句 {zh,en,fr}）；没填时右页印一句话简介
  *   tags      种类，取自下面 LIBRARY_TAGS 的键；书卡左下角显示成小方块，点一下出现一行说明
  *   color     书皮颜色（文艺复兴色系更搭：#9e3b2f 茜红、#2f4b7c 群青、#4f7f6e 铜绿、#c8963e 赭黄、#6e2a35 酒红、#34385e 靛蓝、#6f7440 橄榄）
  *   height    书高（0.75 ~ 1）
@@ -117,6 +118,10 @@ window.LIBRARY_BOOKS = [
       en: "A naturalist is held aboard Captain Nemo's submarine, the Nautilus, and travels the world beneath the sea.",
       fr: "Un naturaliste, retenu à bord du Nautilus du capitaine Nemo, parcourt le monde sous-marin."
     },
+    quotes: [
+      { zh: "大海就是一切！它覆盖了地球表面的十分之七。", en: "The sea is everything! It covers seven tenths of the globe.", fr: "La mer est tout ! Elle couvre les sept dixièmes du globe terrestre." },
+      { zh: "动中之动。", en: "Mobile in the mobile element.", fr: "Mobilis in mobili." }
+    ],
     resources: []
   },
   {
