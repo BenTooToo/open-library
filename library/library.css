@@ -1,0 +1,107 @@
+/* 本2兔的书房 · scoped to #library so site themes only restyle the header */
+body.library-page,
+body.library-page.site-themed[data-home-theme]{
+  margin:0;min-height:100vh;color:#3b2f27;color-scheme:light;overflow-x:clip;
+  font:16px/1.6 "Nunito","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:#efe4cf;
+}
+
+#library{
+  --cream:#fff6e6;--paper:#f6ead3;--ink:#3b2f27;--dim:#86735f;
+  --sage:#7fa38f;--terra:#d9694f;--wood:#8a5a3b;--mustard:#e2b54a;
+  --parch:#f6ecd6;--gold:#c99a3c;--madder:#9e3b2f;--lapis:#2f4b7c;--verd:#4f7f6e;
+  --serif:"Cormorant Garamond","Noto Serif SC","Songti SC",STSong,"SimSun",Georgia,serif;
+  position:relative;margin:0;padding:var(--header-height,96px) 0 48px;color:var(--ink)}
+#library *{box-sizing:border-box;min-width:0}
+#library button{font:inherit;color:inherit;cursor:pointer}
+#library :focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+#library :is(h1,h2,h3){font-family:"Nunito","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);-webkit-text-fill-color:currentColor;background:none;text-shadow:none;letter-spacing:0}
+
+/* room */
+/* the room fills the screen under the site header; nothing written over it */
+#library .room{position:relative;width:100%;height:calc(100svh - var(--header-height,96px));min-height:320px;overflow:hidden;background:#d9c3a0}
+#library .room canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#library .room.holding canvas{touch-action:none;cursor:none}
+#library .room.dragging canvas{cursor:grabbing;touch-action:none}
+#library .room.over-book canvas,#library .room.over-box canvas{cursor:pointer}
+#library .room.over-prop canvas{cursor:grab}
+#library .card{background:#f6ecd6f2;border-radius:10px;box-shadow:inset 0 0 0 3px #f6ecd6,inset 0 0 0 4px var(--gold),0 6px 18px #3a24181f}
+#library .title-card{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;padding:0!important;margin:-1px;border:0;box-shadow:none}
+#library .hint,#library .tip{display:none!important}
+#library .loading{font-size:0!important}
+#library h1{font:700 clamp(26px,3vw,36px)/1.1 var(--serif);margin:0;color:var(--madder);-webkit-text-fill-color:var(--madder)}
+#library .title-card p{margin:6px 0 0;font-size:15px;line-height:1.45}
+#library .meta{color:var(--dim)}
+#library .hint{position:absolute;left:16px;bottom:16px;margin:0;padding:10px 16px;font-size:15px;max-width:calc(100% - 32px)}
+#library .tip{position:absolute;margin:0;padding:6px 12px;border-radius:12px;background:#3b2f27e6;color:#fff6e6;
+  font-size:14px;pointer-events:none;transform:translate(-50%,calc(-100% - 14px));white-space:nowrap}
+#library .loading{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--dim);font-size:28px}
+#library .loading[hidden]{display:none}
+
+/* book list */
+#library .list{margin:28px clamp(14px,3vw,40px) 0}
+#library .list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#library .list h2{font:700 24px/1.2 var(--serif);margin:0}
+#library .list h3{font:700 16px/1.2 var(--serif);color:var(--madder);-webkit-text-fill-color:var(--madder);margin:16px 0 10px}
+#library .list h3[hidden]{display:none}
+#library .reset{border:1px solid #c9a96b;background:var(--parch);border-radius:8px;min-height:40px;padding:0 14px;font-size:14px;color:var(--dim)}
+#library .reset[hidden]{display:none}
+#library .reset:hover{color:var(--ink);background:#fff}
+#library .chips{display:flex;flex-wrap:wrap;gap:10px}
+#library .chips button{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px 6px 8px;
+  border:0;border-radius:8px;background:var(--parch);box-shadow:0 3px 10px #5a3d2614;text-align:start}
+#library .chips button:hover{background:#fff;box-shadow:0 5px 16px #5a3d2626}
+#library .chips i{width:10px;height:30px;border-radius:3px;background:var(--c);flex:none}
+#library .chips small{color:var(--dim);font-size:13px}
+
+/* small book card, top right; never covers the room */
+#library .pop{position:fixed;z-index:60;top:calc(var(--header-height,96px) + 12px);right:16px;
+  width:min(320px,calc(100vw - 24px));max-height:min(480px,calc(100svh - var(--header-height,96px) - 28px));
+  display:flex;flex-direction:column;padding:16px 18px 14px;color:var(--ink);background:var(--parch);border-radius:10px;
+  box-shadow:inset 0 0 0 4px var(--parch),inset 0 0 0 5px #c99a3c99,0 12px 30px #3a241833}
+#library .pop[hidden]{display:none}
+#library .pop.pop-in{animation:lib-pop .18s ease-out}
+#library .pop h2{font:700 22px/1.2 var(--serif);margin:0;padding-right:30px}
+#library .orig{margin:2px 0 0;font:italic 600 15px/1.3 var(--serif);color:#a8957c;padding-right:30px}
+#library .orig[hidden]{display:none}
+#library .sub{margin:8px 0 0;font-size:15px;line-height:1.5;color:#5b4a3c}
+#library .by{margin:6px 0 0;color:var(--dim);font-size:13px}
+#library .x{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:8px;background:none;font-size:22px;line-height:1;color:var(--dim)}
+#library .x:hover{background:#ead9b5;color:var(--ink)}
+#library .p-body{overflow:auto;margin-top:6px;overscroll-behavior:contain}
+#library .p-body[hidden],#library .p-body section[hidden]{display:none}
+#library .p-body h3{font:700 13px/1 var(--serif);color:var(--madder);-webkit-text-fill-color:var(--madder);margin:12px 0 6px}
+#library blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--gold);background:#efe0bd;font-size:15px}
+#library .review p{margin:0 0 8px;font-size:15px}
+#library .res{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#library .res a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;text-decoration:none;background:var(--madder);color:#fff6e6;font-weight:700}
+/* aspect boxes, bottom left: a click reveals one small line */
+#library .aspect-row{position:relative;margin-top:14px}
+#library .aspects{display:flex;flex-wrap:wrap;gap:6px}
+#library .aspect{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:4px;
+  background:var(--c);color:#f6ecd6;font:16px/1 "Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2","DejaVu Sans",sans-serif;
+  box-shadow:inset 0 0 0 1px #00000033}
+#library .aspect:hover{filter:brightness(1.08)}
+/* a small grey bubble under the clicked box, then gone */
+#library .aspect-note{position:absolute;z-index:2;margin:0;pointer-events:none;width:max-content;max-width:220px;
+  padding:6px 10px;border-radius:7px;background:#5f5852;color:#f3ece2;font-size:12px;line-height:1.4;
+  box-shadow:0 6px 16px #3a241833}
+#library .aspect-note::before{content:"";position:absolute;top:-5px;left:calc(var(--tip,18px) - 5px);
+  border:5px solid transparent;border-top:0;border-bottom-color:#5f5852}
+#library .aspect-note[hidden]{display:none}
+#library .aspect-note.flash{animation:lib-bubble 2.6s ease forwards}
+@keyframes lib-bubble{0%{opacity:0;transform:translateY(-3px)}8%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
+
+@keyframes lib-pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+
+@media(max-width:760px){
+  #library .title-card{top:8px;padding:6px 12px;border-radius:12px;max-width:40%}
+  #library h1{font-size:20px}
+  #library .title-card p{font-size:12px;margin-top:2px}
+  #library .title-card #h-sub{display:none}
+  #library .hint{left:10px;bottom:10px;padding:6px 10px;font-size:12px;border-radius:12px;max-width:calc(100% - 20px)}
+  #library .pop{top:auto;bottom:8px;right:8px;left:8px;width:auto;max-height:42svh}
+  #library .pop h2{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){#library *{animation:none!important;transition:none!important}}

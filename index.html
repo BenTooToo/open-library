@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="本2兔的书房：推荐书单、评价与资源。">
+    <meta name="author" content="Bentootoo">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://bentootoo.com/library.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Bentootoo">
+    <meta property="og:title" content="Library | Bentootoo">
+    <meta property="og:description" content="Bentootoo's reading room: recommended books, reviews and resources.">
+    <meta property="og:url" content="https://bentootoo.github.io/library.html">
+    <meta property="og:image" content="https://bentootoo.github.io/assets/bentootoo-social-preview-20261027.png">
+    <meta name="theme-color" content="#efe4cf">
+    <title>图书馆 | 本2兔</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Serif+SC:wght@600;700&family=Nunito:wght@600;800&family=Noto+Sans+SC:wght@400;700&display=swap">
+    <link rel="stylesheet" href="library/library.css?v=6">
+      <style>
+      .solo-header{position:fixed;top:12px;right:12px;z-index:5;display:flex}
+      .solo-header a{color:#3b2f27;font:800 15px Nunito,sans-serif;text-decoration:none}
+      body.library-page{--header-height:0px}
+      .solo-langs{display:flex;gap:2px;padding:3px;border-radius:9px;background:#f6ecd6b3;opacity:.75}.solo-langs:hover{opacity:1}
+      .solo-langs button{border:0;background:none;min-width:42px;min-height:34px;border-radius:7px;font:800 14px Nunito,sans-serif;color:#86735f;cursor:pointer}
+      .solo-langs button[aria-pressed=true]{background:#f6ecd6;color:#3b2f27}
+      body.library-page #library .pop{top:58px}
+    </style>
+  </head>
+  <body class="library-page">
+    <header class="solo-header">
+      <nav class="solo-langs" aria-label="Language">
+        <button type="button" data-lib-lang="zh">中</button>
+        <button type="button" data-lib-lang="en">EN</button>
+        <button type="button" data-lib-lang="fr">FR</button>
+      </nav>
+    </header>
+
+    <main id="library">
+      <section class="room" id="room" aria-label="Reading room">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div class="card title-card">
+          <h1 id="h-title">书房</h1>
+          <p id="h-sub"></p>
+          <p id="h-meta" class="meta"></p>
+        </div>
+        <p class="card hint" id="hint" aria-live="polite"></p>
+        <p class="tip" id="tip" hidden></p>
+        <p class="loading" id="loading">…</p>
+      </section>
+
+      <section class="list" aria-labelledby="l-list">
+        <div class="list-head">
+          <h2 id="l-list">书单</h2>
+          <button class="reset" id="reset" type="button" hidden></button>
+        </div>
+        <h3 id="l-read"></h3>
+        <div class="chips" id="chips-read"></div>
+        <h3 id="l-toread"></h3>
+        <div class="chips" id="chips-toread"></div>
+      </section>
+
+      <aside class="pop" id="dlg" role="dialog" aria-labelledby="d-title" hidden>
+        <button class="x" id="d-close" type="button" aria-label="Close">×</button>
+        <h2 id="d-title"></h2>
+        <p class="orig" id="d-orig" hidden></p>
+        <p class="sub" id="d-summary"></p>
+        <p class="by" id="d-author"></p>
+        <div class="p-body" id="d-body">
+          <section id="s-note" hidden><h3 id="l-note"></h3><blockquote id="d-note"></blockquote></section>
+          <section id="s-review" hidden><h3 id="l-review"></h3><div id="d-review" class="review"></div></section>
+          <section id="s-res" hidden><h3 id="l-res"></h3><ul id="d-res" class="res"></ul></section>
+        </div>
+        <div class="aspect-row">
+          <div class="aspects" id="d-aspects"></div>
+          <p class="aspect-note" id="d-aspect-note" role="status" hidden></p>
+        </div>
+      </aside>
+    </main>
+
+    <script src="library/vendor/three.min.js?v=0.158.0" defer></script>
+    <script src="library/books.js?v=6" defer></script>
+    <script src="library/library.js?v=6" defer></script>
+  </body>
+</html>
