@@ -8,13 +8,15 @@
  *   id        唯一英文标识，用于链接（例如 library.html#animal-farm 直接打开这本书）
  *   status    "read" 读过 / "toread" 想读
  *   original  书的原文标题（原书不是中文时填写），在书卡里以淡色斜体显示
- *   quotes    翻开书时右页印的句子（可选，每句 {zh,en,fr}）；没填时右页印一句话简介
+ *   书翻开后，下方工具栏的三个栏目各对应一个字段，内容印在右页上；没填的栏目显示「这一页还空着」：
+ *   quotes    摘抄：书里的句子，数组，每句 {zh,en,fr}
+ *   review    本2兔的评价：{zh,en,fr}，可以写多段，段落之间空一行（\n\n）
+ *   essay     随笔：{zh,en,fr}，同样可以分段
  *   tags      种类，取自下面 LIBRARY_TAGS 的键；书卡左下角显示成小方块，点一下出现一行说明
  *   color     书皮颜色（文艺复兴色系更搭：#9e3b2f 茜红、#2f4b7c 群青、#4f7f6e 铜绿、#c8963e 赭黄、#6e2a35 酒红、#34385e 靛蓝、#6f7440 橄榄）
  *   height    书高（0.75 ~ 1）
  *   thick     书脊厚度（约 34 ~ 64）
- *   title / author / summary / note / review   书名 / 作者 / 一句话简介 / 本2兔写道 / 详细评价
- *   review    可以写多段，段落之间空一行（\n\n）
+ *   title / author / summary   书名 / 作者 / 一句话简介
  *   resources 资源列表：{ label: {zh,en,fr}, url }，只放可以公开分享的链接
  *   书在书架上的顺序就是这里的顺序；访客拖动书只改变他们自己浏览器里的摆放。
  *

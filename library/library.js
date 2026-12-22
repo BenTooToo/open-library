@@ -9,17 +9,17 @@ const UI = {
       stRead:"读过",stToread:"想读",reset:"恢复原来的摆放",
       hintIdle:"点书看简介 · 书和摆件都能拖动 · 点火柴盒拿一根火柴",hintDrag:"拖到书架上的空位再松手",hintHold:"按住火柴，沿着火柴盒侧面划一下",hintLit:"把火苗靠近烛芯 · 点空白处甩灭",
       hintOut:"火柴灭了，再拿一根吧",hintAll:"蜡烛都点亮了",tipBox:"拿一根火柴",
-      author:"作者",summary:"一句话简介",note:"{o}写道",review:"{o}的详细评价",res:"资源下载",sample:"示例条目",close:"关闭",nogl:"这个浏览器无法显示 3D 书房，可以从下面的书单打开每本书。"},
+      author:"作者",summary:"一句话简介",note:"{o}写道",review:"{o}的详细评价",res:"资源下载",sample:"示例条目",tabQuotes:"摘抄",tabReview:"{o}的评价",tabEssay:"随笔",blank:"这一页还空着",tools:"翻开的书",close:"关闭",nogl:"这个浏览器无法显示 3D 书房，可以从下面的书单打开每本书。"},
   en:{title:"Reading room",doc:"Library | Bentootoo",sub:"{o}'s shelf: books read and books to read.",count:n=>`${n} book${n==1?"":"s"}`,list:"Reading list",read:"Books I've read",toread:"Books I want to read",
       stRead:"Read",stToread:"To read",reset:"Put the shelf back in order",
       hintIdle:"Click a book for its card · Drag books and ornaments around · Click the matchbox for a match",hintDrag:"Drop it on any free spot of the shelves",hintHold:"Hold the match and strike it along the side of the box",hintLit:"Bring the flame to a wick · Click empty space to shake it out",
       hintOut:"The match burned out. Take another one",hintAll:"All the candles are lit",tipBox:"Take a match",
-      author:"by",summary:"In one line",note:"{o} writes",review:"{o}'s full review",res:"Resources",sample:"Sample entry",close:"Close",nogl:"This browser can't show the 3D room. Open each book from the list below."},
+      author:"by",summary:"In one line",note:"{o} writes",review:"{o}'s full review",res:"Resources",sample:"Sample entry",tabQuotes:"Excerpts",tabReview:"{o}'s review",tabEssay:"Notes",blank:"This page is still blank",tools:"The open book",close:"Close",nogl:"This browser can't show the 3D room. Open each book from the list below."},
   fr:{title:"Bibliothèque",doc:"Bibliothèque | Bentootoo",sub:"L'étagère de {o} : livres lus et livres à lire.",count:n=>`${n} livre${n>1?"s":""}`,list:"Liste de lecture",read:"Livres lus",toread:"Livres à lire",
       stRead:"Lu",stToread:"À lire",reset:"Remettre l'étagère en ordre",
       hintIdle:"Clique sur un livre pour sa fiche · Fais glisser livres et bibelots · Clique sur la boîte pour une allumette",hintDrag:"Dépose-le sur une place libre de l'étagère",hintHold:"Garde l'allumette et frotte-la le long de la boîte",hintLit:"Approche la flamme d'une mèche · Clique dans le vide pour l'éteindre",
       hintOut:"L'allumette s'est éteinte. Prends-en une autre",hintAll:"Toutes les bougies sont allumées",tipBox:"Prendre une allumette",
-      author:"de",summary:"En une phrase",note:"{o} écrit",review:"La critique de {o}",res:"Ressources",sample:"Entrée d'exemple",close:"Fermer",nogl:"Ce navigateur ne peut pas afficher la pièce en 3D. Ouvre chaque livre depuis la liste ci-dessous."}
+      author:"de",summary:"En une phrase",note:"{o} écrit",review:"La critique de {o}",res:"Ressources",sample:"Entrée d'exemple",tabQuotes:"Extraits",tabReview:"L'avis de {o}",tabEssay:"Carnet",blank:"Cette page est encore blanche",tools:"Le livre ouvert",close:"Fermer",nogl:"Ce navigateur ne peut pas afficher la pièce en 3D. Ouvre chaque livre depuis la liste ci-dessous."}
 };
 const LANG_KEY = "bentootoo-language";
 const SHELF_KEY = "bentootoo-library-shelf-v1";
@@ -45,13 +45,13 @@ function fill(b){
   $("d-author").textContent = pick(b.author);
   $("l-note").textContent = t("note");
   $("d-note").textContent = pick(b.note);
-  $("s-note").hidden = !pick(b.note);
+  $("s-note").hidden = true; // shown on the open book instead (toolbar below)
   $("l-review").textContent = t("review");
   const rv = $("d-review"); rv.innerHTML = "";
   pick(b.review).split(/\n\s*\n/).filter(Boolean).forEach(p => {
     const el = document.createElement("p"); el.textContent = p.trim(); rv.append(el);
   });
-  $("s-review").hidden = !rv.childElementCount;
+  $("s-review").hidden = true;
   $("l-res").textContent = t("res");
   const ul = $("d-res"); ul.innerHTML = "";
   const res = b.resources || [];
@@ -95,7 +95,8 @@ function flashTag(btn, tg){
 }
 const pop = $("dlg");
 function openBook(b){
-  current = b; fill(b);
+  if (current !== b) tab = TABS.find(k => tabText(b, k).length) || "quotes";
+  current = b; fill(b); drawTools();
   pop.hidden = false;
   pop.classList.remove("pop-in"); void pop.offsetWidth; pop.classList.add("pop-in");
   $("d-body").scrollTop = 0;
@@ -104,11 +105,36 @@ function openBook(b){
 }
 function closeBook(){
   if (pop.hidden) return;
-  pop.hidden = true; current = null;
+  pop.hidden = true; current = null; drawTools();
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   onCurrent();
 }
 $("d-close").addEventListener("click", closeBook);
+
+/* ---------- toolbar under the open book: which text its right page shows ---------- */
+const TABS = ["quotes", "review", "essay"];
+const TAB_LABEL = {quotes:"tabQuotes", review:"tabReview", essay:"tabEssay"};
+let tab = "quotes";
+/* what a tab holds for a book, as a list of paragraphs in the current language */
+function tabText(b, k){
+  if (k === "quotes") return (b.quotes || []).map(pick).filter(Boolean);
+  const f = k === "essay" ? (b.essay || b.note) : b.review;
+  return pick(f).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+}
+function drawTools(){
+  const bar = $("tools"); if (!bar) return;
+  bar.hidden = !current;
+  bar.setAttribute("aria-label", t("tools"));
+  for (const btn of bar.querySelectorAll("[data-tab]")) {
+    const k = btn.dataset.tab;
+    btn.textContent = t(TAB_LABEL[k]);
+    btn.setAttribute("aria-pressed", String(k === tab));
+    btn.classList.toggle("empty", !!current && !tabText(current, k).length);
+  }
+}
+for (const btn of document.querySelectorAll("#tools [data-tab]")) btn.addEventListener("click", () => {
+  tab = btn.dataset.tab; drawTools(); relabelOpen();
+});
 /* standalone page only: the site header has its own language switch */
 for (const btn of document.querySelectorAll("[data-lib-lang]")) btn.addEventListener("click", () => {
   const l = btn.dataset.libLang;
@@ -155,7 +181,7 @@ function render(){
     b.setAttribute("aria-pressed", String(b.dataset.libLang === lang));
   renderChips();
   setHint();
-  relabel(); relabelOpen();
+  relabel(); relabelOpen(); drawTools();
   if (current) fill(current);
 }
 new MutationObserver(render).observe(root, {attributes:true, attributeFilter:["lang"]});
@@ -892,54 +918,93 @@ function drawOpenPages(b){
     g.beginPath(); g.moveTo(w / 2, y + 10); g.lineTo(w / 2 + 8, y + 19); g.lineTo(w / 2, y + 28); g.lineTo(w / 2 - 8, y + 19); g.fill();
     g.fillStyle = ink; g.font = BODY.replace("{s}", 28); g.fillText(pick(b.author), w / 2, y + 70);
   });
-  /* right page: lines from the book, or its one-line summary when none are given yet */
-  const quotes = (b.quotes || []).map(pick).filter(Boolean);
+  /* right page: whatever the toolbar tab holds (excerpts, review, notes), or a faint line when it is still blank */
+  const body = tabText(b, tab), isQuotes = tab === "quotes";
   const R = pageTex((g, w, h) => {
     const sh = g.createLinearGradient(0, 0, 60, 0); sh.addColorStop(0, "rgba(90,60,30,.22)"); sh.addColorStop(1, "rgba(90,60,30,0)");
     g.fillStyle = sh; g.fillRect(0, 0, 60, h);
-    g.textAlign = "left"; g.textBaseline = "alphabetic";
-    const x0 = 80, maxW = w - 150;
-    let y = 120;
-    const body = quotes.length ? quotes : [pick(b.summary)];
-    g.font = BODY.replace("{s}", 30);
-    body.forEach((q, qi) => {
-      if (qi) { g.fillStyle = C.gold; g.textAlign = "center"; g.fillText("❦", w / 2, y + 6); g.textAlign = "left"; y += 56; }
-      g.fillStyle = quotes.length ? ink : faint;
-      g.font = (quotes.length ? "" : "italic ") + BODY.replace("{s}", 30);
-      for (const l of wrapLines(g, q, maxW)) { if (y > h - 90) break; g.fillText(l, x0, y); y += 44; }
-      y += 18;
+    const x0 = 80, maxW = w - 150, top = 150, bottom = h - 90;
+    /* running head: the tab's name, small and faint */
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    g.fillStyle = faint; g.font = "italic " + BODY.replace("{s}", 22); g.fillText(t(TAB_LABEL[tab]), w / 2, 84);
+    g.fillStyle = C.gold; g.fillRect(w / 2 - 26, 98, 52, 1.5);
+    if (!body.length) { g.fillStyle = faint; g.font = "italic " + BODY.replace("{s}", 28); g.fillText(t("blank"), w / 2, h / 2); return; }
+    /* pick the largest type that lets everything fit, then set it */
+    const gapOf = size => isQuotes ? size * 1.9 : size * 0.75;
+    const lay = size => { g.font = BODY.replace("{s}", size); const paras = body.map(p => wrapLines(g, p, maxW)); const lh = Math.round(size * 1.48);
+      return {size, lh, paras, height: paras.reduce((a, p) => a + p.length * lh, 0) + (paras.length - 1) * gapOf(size)}; };
+    let L2 = lay(30);
+    for (const size of [28, 26, 24, 22]) { if (L2.height <= bottom - top) break; L2 = lay(size); }
+    g.textAlign = "left"; g.fillStyle = ink; g.font = BODY.replace("{s}", L2.size);
+    let y = top, cut = false;
+    L2.paras.forEach((lines, pi) => {
+      if (cut) return;
+      if (pi) { if (isQuotes) { g.fillStyle = C.gold; g.textAlign = "center"; g.fillText("❦", w / 2, y + gapOf(L2.size) / 2 - L2.lh / 2 + 6); g.textAlign = "left"; g.fillStyle = ink; } y += gapOf(L2.size); }
+      for (let i = 0; i < lines.length; i++) {
+        if (y + L2.lh > bottom) { cut = true; g.fillText("…", x0, y); break; }
+        g.fillText(lines[i], x0, y); y += L2.lh;
+      }
     });
-    g.fillStyle = faint; g.font = BODY.replace("{s}", 22); g.textAlign = "center"; g.fillText("·", w / 2, h - 50);
   });
   for (const [m, tx] of [[leftPage, L], [rightPage, R]]) { m.material.map?.dispose(); m.material.map = tx; m.material.needsUpdate = true; }
   coverFace.material.color.set(b.color || C.madder); coverFace.material.needsUpdate = true;
   obBoardMat.color.set(b.color || C.madder);
 }
-let obState = {t:0, target:0, book:null};
+/* clicking a book: the book itself leaves the shelf, turns its cover to you, then opens */
+const FLY = 0.45; // share of the timeline spent flying; the rest opens the cover
+let obState = {t:0, target:0, book:null, g:null};
+function landBook(g){ if (!g) return; g.userData.flying = false; g.visible = true; g.scale.setScalar(1); }
 function showOpenBook(b){
-  if (b) { if (obState.book !== b) { drawOpenPages(b); obState.t = 0; } obState.book = b; obState.target = 1; openBk.visible = true; }
-  else obState.target = 0;
+  if (b) {
+    if (obState.book !== b) {
+      landBook(obState.g);
+      drawOpenPages(b);
+      obState.t = 0; obState.g = groupOf(b) || null;
+      if (obState.g) obState.g.userData.flying = true;
+    }
+    obState.book = b; obState.target = 1;
+  } else obState.target = 0;
 }
 onCurrent = () => showOpenBook(current);
 relabelOpen = () => { if (obState.book) drawOpenPages(obState.book); };
 const camDir = new T.Vector3(), camUp = new T.Vector3(), camRight = new T.Vector3();
+const flyQ = new T.Quaternion(), turnQ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2);
+const flyFrom = new T.Vector3(), flyTo = new T.Vector3(), flyStartQ = new T.Quaternion();
+const ease = x => x * x * (3 - 2 * x);
 function placeOpenBook(dt){
   const o = obState;
-  o.t += Math.sign(o.target - o.t) * Math.min(Math.abs(o.target - o.t), dt / 0.7);
-  if (o.t <= 0 && o.target === 0) { openBk.visible = false; o.book = null; return; }
-  const e = o.t * o.t * (3 - 2 * o.t);
-  /* keep it a fixed size on screen, a little left of centre so the card stays clear */
+  o.t += Math.sign(o.target - o.t) * Math.min(Math.abs(o.target - o.t), dt / 1.1);
+  if (o.t <= 0 && o.target === 0) { openBk.visible = false; landBook(o.g); o.g = null; o.book = null; return; }
+  if (!o.book) return;
+  /* where the opened book rests: a fixed size on screen, a little left of centre so the card stays clear */
   const tan = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
   const d = Math.max(1.9, (PW * 2 * 1.25) / (2 * tan * camera.aspect), (PH * 1.35) / (2 * tan));
   camera.getWorldDirection(camDir);
   camUp.set(0, 1, 0).applyQuaternion(camera.quaternion); camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
   const shift = camera.aspect > 1.2 ? -0.12 * d * tan * camera.aspect : 0;
-  openBk.position.copy(camera.position).addScaledVector(camDir, d).addScaledVector(camRight, shift).addScaledVector(camUp, -0.04 * d * tan - (1 - e) * 0.3);
+  openBk.position.copy(camera.position).addScaledVector(camDir, d).addScaledVector(camRight, shift).addScaledVector(camUp, -0.04 * d * tan);
   openBk.quaternion.copy(camera.quaternion);
-  openBk.scale.setScalar(0.6 + 0.4 * e);
-  /* the cover swings open over the first part, then stays flat */
-  const open = Math.min(1, Math.max(0, (o.t - 0.25) / 0.75));
-  hinge.rotation.y = -Math.PI * (open * open * (3 - 2 * open));
+  openBk.scale.setScalar(1);
+  const g = o.g;
+  if (g && o.t < FLY) {
+    /* flight: from its slot on the shelf to the reading spot, turning cover-forward and growing */
+    openBk.visible = false; g.visible = true;
+    const p = ease(o.t / FLY), u = g.userData;
+    flyFrom.copy(u.target).add(new T.Vector3(0, 0, 0.12));
+    flyTo.copy(openBk.position).addScaledVector(camRight, PW / 2); shelf.worldToLocal(flyTo);
+    g.position.lerpVectors(flyFrom, flyTo, p);
+    g.position.y += Math.sin(p * Math.PI) * 0.18;
+    flyQ.copy(camera.quaternion).multiply(turnQ);
+    g.quaternion.copy(flyStartQ.identity()).slerp(flyQ, p);
+    g.scale.setScalar(1 + (PH / u.h - 1) * p);
+    hinge.rotation.y = 0;
+    return;
+  }
+  /* opening: the flown book is swapped for the opening copy at the same spot and size */
+  if (g) g.visible = false;
+  openBk.visible = true;
+  const open = g ? Math.min(1, Math.max(0, (o.t - FLY) / (1 - FLY))) : o.t;
+  hinge.rotation.y = -Math.PI * ease(open);
 }
 
 /* ---------- layout, picking ---------- */
@@ -987,6 +1052,7 @@ function pick3D(){
   for (const h of hits) {
     let o = h.object;
     while (o && !o.userData.book && !o.userData.prop && o !== matchbox) o = o.parent;
+    if (o && o.userData.flying) return null;
     if (o) return o;
   }
   return null;
@@ -1204,7 +1270,9 @@ function tick(){
   const k = Math.min(1, dt * 12);
   for (const g of items) {
     const u = g.userData;
-    if (drag && drag.g === g) {
+    if (u.flying) {
+      /* placed by placeOpenBook */
+    } else if (drag && drag.g === g) {
       g.position.lerp(u.target, Math.min(1, dt * 20));
       g.rotation.set(-0.06, 0, 0.08 * Math.sin(time * 3));
     } else {

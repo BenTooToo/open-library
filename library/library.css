@@ -95,13 +95,28 @@ body.library-page.site-themed[data-home-theme]{
 
 @keyframes lib-pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
 
+/* toolbar under the open book */
+#library .tools{position:fixed;z-index:6;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;
+  background:#f6ecd6;border-radius:10px;box-shadow:0 0 0 1px #c9a24d inset,0 0 0 4px #f6ecd6 inset,0 0 0 5px rgba(201,162,77,.45) inset,0 10px 26px rgba(40,20,8,.32);
+  animation:lib-tools .45s .5s ease both}
+#library .tools[hidden]{display:none}
+@media(min-aspect-ratio:6/5) and (min-width:761px){#library .tools{left:44%}} /* the open book sits a little left of centre */
+#library .tools button{appearance:none;border:0;background:none;cursor:pointer;padding:8px 16px;border-radius:7px;
+  font:500 15px/1.2 "Cormorant Garamond","Noto Serif SC",serif;letter-spacing:.04em;font-variant-numeric:lining-nums;color:#5a4030;white-space:nowrap;transition:background .2s,color .2s}
+#library .tools button.empty{color:#a89880}
+#library .tools button:hover{background:rgba(201,162,77,.16)}
+#library .tools button[aria-pressed="true"]{background:#7a2e26;color:#f8ecd2}
+#library .tools button:focus-visible{outline:2px solid #c9a24d;outline-offset:1px}
+@keyframes lib-tools{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:760px){
+  #library .tools{bottom:12px}
+  #library .tools button{padding:7px 11px;font-size:14px}
   #library .title-card{top:8px;padding:6px 12px;border-radius:12px;max-width:40%}
   #library h1{font-size:20px}
   #library .title-card p{font-size:12px;margin-top:2px}
   #library .title-card #h-sub{display:none}
   #library .hint{left:10px;bottom:10px;padding:6px 10px;font-size:12px;border-radius:12px;max-width:calc(100% - 20px)}
-  #library .pop{top:auto;bottom:8px;right:8px;left:8px;width:auto;max-height:42svh}
+  #library .pop{bottom:auto;right:8px;left:8px;width:auto;max-height:34svh} /* card on top, toolbar at the bottom */
   #library .pop h2{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){#library *{animation:none!important;transition:none!important}}
