@@ -4,6 +4,7 @@
  * the output folder library/local/ is ignored by git and is only read when the page is opened locally.
  *
  *   node tools/import-epubs.mjs <folder or .epub> [more…]
+ *   node tools/import-epubs.mjs --book <book id> <file.epub>     (say which shelf book a file is)
  *
  * Each epub is matched to a book on the shelf by its title (metadata or file name). */
 import fs from "node:fs";
@@ -104,6 +105,8 @@ function* epubs(p){
 }
 
 const args = process.argv.slice(2);
+const forced = args[0] === "--book" ? BOOKS.find(b => b.id === args[1]) : null;
+if (args[0] === "--book") { if (!forced) { console.log("no shelf book with the id " + args[1]); process.exit(1); } args.splice(0, 2); }
 if (!args.length) { console.log("usage: node tools/import-epubs.mjs <folder or .epub> [more…]"); process.exit(1); }
 fs.mkdirSync(outDir, {recursive: true});
 const done = new Map();
@@ -112,7 +115,7 @@ const fresh = new Set();
 let miss = 0, bad = 0;
 for (const a of args) for (const file of epubs(path.resolve(a))) {
   try {
-    const tx = parseEpub(file), b = matchBook(tx);
+    const tx = parseEpub(file), b = forced || matchBook(tx);
     if (!b) { miss++; continue; }
     if (fresh.has(b.id)) { console.log(`  skipped (the shelf book "${b.id}" already has a text): ${path.basename(file)}`); continue; }
     fs.writeFileSync(path.join(outDir, b.id + ".js"), `window.__libraryText(${JSON.stringify(b.id)}, ${JSON.stringify(tx)});\n`);
