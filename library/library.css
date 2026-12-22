@@ -97,14 +97,14 @@ body.library-page.site-themed[data-home-theme]{
 
 /* toolbar under the open book */
 #library .tools{position:fixed;z-index:6;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:2px;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));
-  background:#f6ecd6;border-top:1px solid #c9a24d;box-shadow:0 -1px 0 3px #f6ecd6,0 -5px 0 0 rgba(201,162,77,.45),0 -10px 24px rgba(40,20,8,.28);
+  background:rgba(12,10,9,.58);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.08);
   animation:lib-tools .45s .5s ease both} /* docked flush to the bottom edge, full width */
 #library .tools[hidden]{display:none}
 #library .tools button{appearance:none;border:0;background:none;cursor:pointer;padding:8px 16px;border-radius:7px;
-  font:500 15px/1.2 "Cormorant Garamond","Noto Serif SC",serif;letter-spacing:.04em;font-variant-numeric:lining-nums;color:#5a4030;white-space:nowrap;transition:background .2s,color .2s}
-#library .tools button.empty{color:#a89880}
-#library .tools button:hover{background:rgba(201,162,77,.16)}
-#library .tools button[aria-pressed="true"]{background:#7a2e26;color:#f8ecd2}
+  font:500 15px/1.2 "Cormorant Garamond","Noto Serif SC",serif;letter-spacing:.04em;font-variant-numeric:lining-nums;color:rgba(255,255,255,.82);white-space:nowrap;transition:background .2s,color .2s}
+#library .tools button.empty{color:rgba(255,255,255,.42)}
+#library .tools button:hover{background:rgba(255,255,255,.1)}
+#library .tools button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
 #library .tools button:focus-visible{outline:2px solid #c9a24d;outline-offset:1px}
 @keyframes lib-tools{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(max-width:760px){
