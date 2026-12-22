@@ -236,6 +236,54 @@ window.LIBRARY_BOOKS = [
     resources: []
   },
   {
+    id: "tales-from-the-cafe", status: "toread", tags: ["novel", "fantasy"], color: "#8a5a34", height: 0.8, thick: 36,
+    title:  { zh: "在谎言拆穿之前", en: "Tales from the Café", fr: "Le Café du temps retrouvé" },
+    original: "この嘘がばれないうちに",
+    author: { zh: "川口俊和", en: "Toshikazu Kawaguchi", fr: "Toshikazu Kawaguchi" },
+    summary: {
+      zh: "系列第二卷：又有几位客人坐上那个座位，各自带着一个没能说出口的谎言或遗憾。",
+      en: "Second in the series: new guests take the seat, each carrying a lie or a regret they never managed to voice.",
+      fr: "Deuxième tome : de nouveaux clients s’assoient à la fameuse place, chacun avec un mensonge ou un regret jamais avoué."
+    },
+    resources: []
+  },
+  {
+    id: "before-your-memory-fades", status: "toread", tags: ["novel", "fantasy"], color: "#6b4a2a", height: 0.8, thick: 38,
+    title:  { zh: "在回忆消逝之前", en: "Before Your Memory Fades", fr: "Le café où vivent les souvenirs" },
+    original: "思い出が消えないうちに",
+    author: { zh: "川口俊和", en: "Toshikazu Kawaguchi", fr: "Toshikazu Kawaguchi" },
+    summary: {
+      zh: "系列第三卷：另一家同样能穿越时间的咖啡馆，客人们赶在回忆淡去之前再见一面。",
+      en: "Third in the series: another café with the same gift, where guests go back for one more meeting before the memory fades.",
+      fr: "Troisième tome : un autre café au même pouvoir, où l’on revient pour une dernière rencontre avant que le souvenir s’efface."
+    },
+    resources: []
+  },
+  {
+    id: "before-we-say-goodbye", status: "toread", tags: ["novel", "fantasy"], color: "#7d5a3c", height: 0.8, thick: 34,
+    title:  { zh: "在说出再见之前", en: "Before We Say Goodbye", fr: "Le café des au revoir" },
+    original: "さよならも言えないうちに",
+    author: { zh: "川口俊和", en: "Toshikazu Kawaguchi", fr: "Toshikazu Kawaguchi" },
+    summary: {
+      zh: "系列第四卷：几个没来得及好好道别的人，回到过去把那句再见说完。",
+      en: "Fourth in the series: people who never got to say a proper goodbye go back to finish saying it.",
+      fr: "Quatrième tome : ceux qui n’ont pas pu dire au revoir retournent dans le passé pour le faire enfin."
+    },
+    resources: []
+  },
+  {
+    id: "before-we-forget-kindness", status: "toread", tags: ["novel", "fantasy"], color: "#94683e", height: 0.8, thick: 36,
+    title:  { zh: "在忘却温柔之前", en: "Before We Forget Kindness", fr: "La Douceur du café" },
+    original: "やさしさを忘れぬうちに",
+    author: { zh: "川口俊和", en: "Toshikazu Kawaguchi", fr: "Toshikazu Kawaguchi" },
+    summary: {
+      zh: "系列第五卷：咖啡馆的新客人们回到过去，为的是别忘了曾经得到的温柔。",
+      en: "Fifth in the series: new guests travel back so as not to forget the kindness they were once shown.",
+      fr: "Cinquième tome : de nouveaux clients remontent le temps pour ne pas oublier la douceur qu’on leur a un jour témoignée."
+    },
+    resources: []
+  },
+  {
     id: "rich-dad", status: "toread", tags: ["money", "family"], color: "#5b6b3a", height: 0.86, thick: 50,
     title:  { zh: "富爸爸穷爸爸", en: "Rich Dad Poor Dad", fr: "Père riche, père pauvre" },
     original: "Rich Dad Poor Dad",
