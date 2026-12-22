@@ -115,7 +115,18 @@ $("d-close").addEventListener("click", closeBook);
 const TABS = ["read", "quotes", "review", "essay"];
 const TAB_LABEL = {read:"tabRead", quotes:"tabQuotes", review:"tabReview", essay:"tabEssay"};
 const EPUB = window.LibraryEpub && window.DecompressionStream && window.indexedDB ? window.LibraryEpub : null;
-const textIds = new Set(); // books whose text has been imported and is stored on this device
+const textIds = new Set(); // books that have a text on this device: imported here, or sitting in library/local/
+const idbIds = new Set(), localIds = new Set(), localWait = new Map();
+const loadScript = src => new Promise((ok, no) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.append(el); });
+/* library/local/ holds texts made by tools/import-epubs.mjs; git ignores it, so it only exists on the owner's own computer */
+window.__libraryText = (id, data) => { localWait.get(id)?.(data); localWait.delete(id); };
+window.__libraryLocal = ids => { for (const id of ids) { localIds.add(id); textIds.add(id); } gotTexts(); };
+function getText(id){
+  if (idbIds.has(id) && EPUB) return EPUB.get(id);
+  if (localIds.has(id)) return new Promise((ok, no) => { localWait.set(id, ok); loadScript(`library/local/${id}.js`).catch(no); });
+  return Promise.resolve(null);
+}
+function gotTexts(){ if (current && textIds.has(current.id) && tab !== "read") { tab = "read"; relabelOpen(); } drawTools(); }
 let isReading = () => false, turn = () => {}, pageLabel = () => "";
 let tab = "quotes";
 /* what a tab holds for a book, as a list of paragraphs in the current language */
@@ -167,7 +178,7 @@ async function importFiles(list){
       const tx = await EPUB.parse(f);
       const b = files.length === 1 && current ? current : matchBook(tx, f.name);
       if (!b) { miss++; continue; }
-      await EPUB.put(b.id, tx); textIds.add(b.id); dropText(b.id); ok++; first ||= b;
+      await EPUB.put(b.id, tx); idbIds.add(b.id); textIds.add(b.id); dropText(b.id); ok++; first ||= b;
     } catch (err) { console.warn("epub import", f.name, err); bad++; }
   }
   say(UI[lang].impDone(ok, miss, bad));
@@ -181,7 +192,8 @@ $("imp").addEventListener("click", () => $("imp-file").click());
 $("imp-file").addEventListener("change", e => { importFiles(e.target.files); e.target.value = ""; });
 window.addEventListener("dragover", e => { if ([...(e.dataTransfer?.types || [])].includes("Files")) e.preventDefault(); });
 window.addEventListener("drop", e => { if (e.dataTransfer?.files?.length) { e.preventDefault(); importFiles(e.dataTransfer.files); } });
-EPUB?.keys().then(ks => { ks.forEach(k => textIds.add(k)); if (current && textIds.has(current.id) && tab !== "read") { tab = "read"; relabelOpen(); } drawTools(); }).catch(() => {});
+EPUB?.keys().then(ks => { ks.forEach(k => { idbIds.add(k); textIds.add(k); }); gotTexts(); }).catch(() => {});
+if (location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) loadScript("library/local/index.js").catch(() => {});
 for (const btn of document.querySelectorAll("#tools [data-tab]")) btn.addEventListener("click", () => {
   tab = btn.dataset.tab; drawTools(); relabelOpen();
 });
@@ -1052,7 +1064,7 @@ function stepFlip(dt){
 /* draw the spread the reader is on; false when this book's text is not laid out yet */
 function drawReading(b, quiet){
   if (!texts.has(b.id)) {
-    if (textIds.has(b.id) && EPUB) EPUB.get(b.id).then(tx => {
+    if (textIds.has(b.id)) getText(b.id).then(tx => {
       if (!tx) { textIds.delete(b.id); } else texts.set(b.id, layoutText(tx.blocks));
       drawTools(); if (obState.book === b) drawOpenPages(b);
     }).catch(() => {});
