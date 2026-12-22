@@ -9,17 +9,17 @@ const UI = {
       stRead:"读过",stToread:"想读",reset:"恢复原来的摆放",
       hintIdle:"点书看简介 · 书和摆件都能拖动 · 点火柴盒拿一根火柴",hintDrag:"拖到书架上的空位再松手",hintHold:"按住火柴，沿着火柴盒侧面划一下",hintLit:"把火苗靠近烛芯 · 点空白处甩灭",
       hintOut:"火柴灭了，再拿一根吧",hintAll:"蜡烛都点亮了",tipBox:"拿一根火柴",
-      author:"作者",summary:"一句话简介",note:"{o}写道",review:"{o}的详细评价",res:"资源下载",sample:"示例条目",tabQuotes:"摘抄",tabReview:"{o}的评价",tabEssay:"随笔",blank:"这一页还空着",tools:"翻开的书",close:"关闭",nogl:"这个浏览器无法显示 3D 书房，可以从下面的书单打开每本书。"},
+      author:"作者",summary:"一句话简介",note:"{o}写道",review:"{o}的详细评价",res:"资源下载",sample:"示例条目",tabRead:"正文",imp:"导入 epub",impBusy:"正在读取…",noText:"这本书还没有导入正文",noTextHint:"点下方的「导入 epub」，选你自己的文件。文字只保存在这台设备上。",loading:"正在排版…",prev:"上一页",next:"下一页",impDone:(a,b,c)=>`已导入 ${a} 本`+(b?`，${b} 本对不上书架上的书`:"")+(c?`，${c} 本读不出来`:""),tabQuotes:"摘抄",tabReview:"{o}的评价",tabEssay:"随笔",blank:"这一页还空着",tools:"翻开的书",close:"关闭",nogl:"这个浏览器无法显示 3D 书房，可以从下面的书单打开每本书。"},
   en:{title:"Reading room",doc:"Library | Bentootoo",sub:"{o}'s shelf: books read and books to read.",count:n=>`${n} book${n==1?"":"s"}`,list:"Reading list",read:"Books I've read",toread:"Books I want to read",
       stRead:"Read",stToread:"To read",reset:"Put the shelf back in order",
       hintIdle:"Click a book for its card · Drag books and ornaments around · Click the matchbox for a match",hintDrag:"Drop it on any free spot of the shelves",hintHold:"Hold the match and strike it along the side of the box",hintLit:"Bring the flame to a wick · Click empty space to shake it out",
       hintOut:"The match burned out. Take another one",hintAll:"All the candles are lit",tipBox:"Take a match",
-      author:"by",summary:"In one line",note:"{o} writes",review:"{o}'s full review",res:"Resources",sample:"Sample entry",tabQuotes:"Excerpts",tabReview:"{o}'s review",tabEssay:"Notes",blank:"This page is still blank",tools:"The open book",close:"Close",nogl:"This browser can't show the 3D room. Open each book from the list below."},
+      author:"by",summary:"In one line",note:"{o} writes",review:"{o}'s full review",res:"Resources",sample:"Sample entry",tabRead:"Text",imp:"Import epub",impBusy:"Reading the file…",noText:"No text has been imported for this book yet",noTextHint:"Click “Import epub” below and pick your own file. The text stays on this device only.",loading:"Setting the pages…",prev:"Previous page",next:"Next page",impDone:(a,b,c)=>`${a} imported`+(b?`, ${b} matched no book on the shelf`:"")+(c?`, ${c} could not be read`:""),tabQuotes:"Excerpts",tabReview:"{o}'s review",tabEssay:"Notes",blank:"This page is still blank",tools:"The open book",close:"Close",nogl:"This browser can't show the 3D room. Open each book from the list below."},
   fr:{title:"Bibliothèque",doc:"Bibliothèque | Bentootoo",sub:"L'étagère de {o} : livres lus et livres à lire.",count:n=>`${n} livre${n>1?"s":""}`,list:"Liste de lecture",read:"Livres lus",toread:"Livres à lire",
       stRead:"Lu",stToread:"À lire",reset:"Remettre l'étagère en ordre",
       hintIdle:"Clique sur un livre pour sa fiche · Fais glisser livres et bibelots · Clique sur la boîte pour une allumette",hintDrag:"Dépose-le sur une place libre de l'étagère",hintHold:"Garde l'allumette et frotte-la le long de la boîte",hintLit:"Approche la flamme d'une mèche · Clique dans le vide pour l'éteindre",
       hintOut:"L'allumette s'est éteinte. Prends-en une autre",hintAll:"Toutes les bougies sont allumées",tipBox:"Prendre une allumette",
-      author:"de",summary:"En une phrase",note:"{o} écrit",review:"La critique de {o}",res:"Ressources",sample:"Entrée d'exemple",tabQuotes:"Extraits",tabReview:"L'avis de {o}",tabEssay:"Carnet",blank:"Cette page est encore blanche",tools:"Le livre ouvert",close:"Fermer",nogl:"Ce navigateur ne peut pas afficher la pièce en 3D. Ouvre chaque livre depuis la liste ci-dessous."}
+      author:"de",summary:"En une phrase",note:"{o} écrit",review:"La critique de {o}",res:"Ressources",sample:"Entrée d'exemple",tabRead:"Texte",imp:"Importer un epub",impBusy:"Lecture du fichier…",noText:"Le texte de ce livre n’a pas encore été importé",noTextHint:"Clique sur « Importer un epub » en bas et choisis ton propre fichier. Le texte reste sur cet appareil.",loading:"Mise en page…",prev:"Page précédente",next:"Page suivante",impDone:(a,b,c)=>`${a} importé${a>1?"s":""}`+(b?`, ${b} sans livre correspondant sur l’étagère`:"")+(c?`, ${c} illisible${c>1?"s":""}`:""),tabQuotes:"Extraits",tabReview:"L'avis de {o}",tabEssay:"Carnet",blank:"Cette page est encore blanche",tools:"Le livre ouvert",close:"Fermer",nogl:"Ce navigateur ne peut pas afficher la pièce en 3D. Ouvre chaque livre depuis la liste ci-dessous."}
 };
 const LANG_KEY = "bentootoo-language";
 const SHELF_KEY = "bentootoo-library-shelf-v1";
@@ -112,11 +112,15 @@ function closeBook(){
 $("d-close").addEventListener("click", closeBook);
 
 /* ---------- toolbar under the open book: which text its right page shows ---------- */
-const TABS = ["quotes", "review", "essay"];
-const TAB_LABEL = {quotes:"tabQuotes", review:"tabReview", essay:"tabEssay"};
+const TABS = ["read", "quotes", "review", "essay"];
+const TAB_LABEL = {read:"tabRead", quotes:"tabQuotes", review:"tabReview", essay:"tabEssay"};
+const EPUB = window.LibraryEpub && window.DecompressionStream && window.indexedDB ? window.LibraryEpub : null;
+const textIds = new Set(); // books whose text has been imported and is stored on this device
+let isReading = () => false, turn = () => {}, pageLabel = () => "";
 let tab = "quotes";
 /* what a tab holds for a book, as a list of paragraphs in the current language */
 function tabText(b, k){
+  if (k === "read") return textIds.has(b.id) ? [b.id] : [];
   if (k === "quotes") return (b.quotes || []).map(pick).filter(Boolean);
   const f = k === "essay" ? (b.essay || b.note) : b.review;
   return pick(f).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
@@ -131,7 +135,53 @@ function drawTools(){
     btn.setAttribute("aria-pressed", String(k === tab));
     btn.classList.toggle("empty", !!current && !tabText(current, k).length);
   }
+  const reading = isReading();
+  $("library").classList.toggle("reading", reading);
+  $("pager").hidden = !reading;
+  $("pg-n").textContent = pageLabel();
+  $("pg-prev").setAttribute("aria-label", t("prev")); $("pg-next").setAttribute("aria-label", t("next"));
+  $("imp").textContent = t("imp"); $("imp").hidden = !EPUB;
 }
+$("pg-prev").addEventListener("click", () => turn(-1));
+$("pg-next").addEventListener("click", () => turn(1));
+let sayTimer = 0;
+function say(msg){ const el = $("tools-msg"); el.textContent = msg; clearTimeout(sayTimer); if (msg) sayTimer = setTimeout(() => { el.textContent = ""; }, 5000); }
+/* which shelf book an imported file belongs to, going by its title */
+const norm = x => (x || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]/gu, "");
+function matchBook(tx, fileName){
+  const hay = norm(tx.title) + "|" + norm(fileName.replace(/\.epub$/i, ""));
+  let best = null, len = 0;
+  for (const b of BOOKS) for (const c of [b.original, ...(typeof b.title === "string" ? [b.title] : Object.values(b.title || {}))]) {
+    const n = norm(c); if (n.length < (/[\u3040-\u9fff]/.test(n) ? 2 : 5)) continue;
+    if (hay.includes(n) && n.length > len) { best = b; len = n.length; }
+  }
+  return best;
+}
+async function importFiles(list){
+  const files = [...list].filter(f => /\.epub$/i.test(f.name) || f.type === "application/epub+zip");
+  if (!EPUB || !files.length) return;
+  say(t("impBusy"));
+  let ok = 0, miss = 0, bad = 0, first = null;
+  for (const f of files) {
+    try {
+      const tx = await EPUB.parse(f);
+      const b = files.length === 1 && current ? current : matchBook(tx, f.name);
+      if (!b) { miss++; continue; }
+      await EPUB.put(b.id, tx); textIds.add(b.id); dropText(b.id); ok++; first ||= b;
+    } catch (err) { console.warn("epub import", f.name, err); bad++; }
+  }
+  say(UI[lang].impDone(ok, miss, bad));
+  if (!ok) return;
+  if (!current) { openBook(first); return; }
+  if (textIds.has(current.id)) tab = "read";
+  drawTools(); relabelOpen();
+}
+let dropText = () => {};
+$("imp").addEventListener("click", () => $("imp-file").click());
+$("imp-file").addEventListener("change", e => { importFiles(e.target.files); e.target.value = ""; });
+window.addEventListener("dragover", e => { if ([...(e.dataTransfer?.types || [])].includes("Files")) e.preventDefault(); });
+window.addEventListener("drop", e => { if (e.dataTransfer?.files?.length) { e.preventDefault(); importFiles(e.dataTransfer.files); } });
+EPUB?.keys().then(ks => { ks.forEach(k => textIds.add(k)); if (current && textIds.has(current.id) && tab !== "read") { tab = "read"; relabelOpen(); } drawTools(); }).catch(() => {});
 for (const btn of document.querySelectorAll("#tools [data-tab]")) btn.addEventListener("click", () => {
   tab = btn.dataset.tab; drawTools(); relabelOpen();
 });
@@ -882,6 +932,11 @@ add(new T.BoxGeometry(PW, PH, 0.012), pageMat, PW / 2 - 0.004, 0, 0.013, hinge);
 const leftPage = add(new T.PlaneGeometry(PW - 0.01, PH - 0.01), new T.MeshBasicMaterial({color:"#ffffff"}), PW / 2 - 0.004, 0, 0.0065, hinge);
 leftPage.rotation.y = Math.PI;
 const coverFace = add(new T.PlaneGeometry(PW + 0.02, PH + 0.02), new T.MeshBasicMaterial({color:"#ffffff"}), PW / 2, 0, 0.0325, hinge);
+/* a loose leaf that turns over the spine when a page is turned */
+const flipG = new T.Group(); flipG.visible = false; openBk.add(flipG);
+const flipFront = add(new T.PlaneGeometry(PW - 0.01, PH - 0.01), new T.MeshBasicMaterial({color:"#ffffff"}), PW / 2 - 0.004, 0, 0, flipG);
+const flipBack = add(new T.PlaneGeometry(PW - 0.01, PH - 0.01), new T.MeshBasicMaterial({color:"#ffffff"}), PW / 2 - 0.004, 0, 0, flipG);
+flipBack.rotation.y = Math.PI;
 function pageTex(draw){
   return canvasTex(560, 756, (g, w, h) => {
     g.fillStyle = "#f4e8cc"; g.fillRect(0, 0, w, h);
@@ -902,7 +957,137 @@ function wrapLines(g, text, maxW){
   return out;
 }
 const BODY = '500 {s}px "Cormorant Garamond", "Noto Serif SC", "Songti SC", STSong, "SimSun", Georgia, serif';
+/* ---------- reading an imported book: its text is set across the two pages, and pages turn ---------- */
+const RD = {w:560, h:756, x:60, top:86, lh:31, size:19, rows:19, maxW:440};
+const POS_KEY = "bentootoo-library-pos-v1";
+let pos = {}; try { pos = JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch {}
+const texts = new Map(); // id -> pages (arrays of lines), once laid out
+dropText = id => texts.delete(id);
+const measureCtx = document.createElement("canvas").getContext("2d");
+const tokenW = new Map();
+const NO_HEAD = new Set([..."，。！？；：、”’）》」』…—,.!?;:)]»"]);
+const isCJKch = c => /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(c);
+function wrapFast(text, font, key, maxW, indent){
+  const g = measureCtx; g.font = font;
+  const w = tk => { const k = key + tk; let v = tokenW.get(k); if (v === undefined) { v = g.measureText(tk).width; tokenW.set(k, v); } return v; };
+  const out = []; let line = "", lw = indent, gap = false;
+  const put = (tk, tw) => {
+    const sp = gap && line ? w(" ") : 0;
+    if (line && lw + sp + tw > maxW && !NO_HEAD.has(tk)) { out.push(line); line = tk; lw = tw; }
+    else { line += (sp ? " " : "") + tk; lw += sp + tw; }
+    gap = false;
+  };
+  for (const tk of text.match(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]|[^\s\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]+|\s+/g) || []) {
+    if (/^\s/.test(tk)) { gap = true; continue; }
+    const tw = w(tk);
+    if (tw > maxW) for (const ch of tk) put(ch, w(ch)); else put(tk, tw);
+  }
+  if (line) out.push(line);
+  return out;
+}
+/* blocks -> pages of lines; "\u0001" marks a heading line, "\u0002" the indented first line of a paragraph */
+function layoutText(blocks){
+  const fontB = BODY.replace("{s}", RD.size), fontH = SERIF.replace("{s}", 23);
+  const pages = [[]]; let cur = pages[0];
+  const fresh = () => { if (cur.length) { cur = []; pages.push(cur); } };
+  const addLine = l => { if (cur.length >= RD.rows) { cur = []; pages.push(cur); } if (l === "" && !cur.length) return; cur.push(l); };
+  for (const b of blocks) {
+    if (b === "\u000c") { fresh(); continue; }
+    if (b[0] === "\u0001") {
+      const ls = wrapFast(b.slice(1), fontH, "h", RD.maxW - 40, 0);
+      if (cur.length && cur.length + ls.length + 3 > RD.rows) fresh();
+      if (cur.length) addLine("");
+      ls.forEach(l => addLine("\u0001" + l)); addLine("");
+    } else {
+      const ind = RD.size * (isCJKch(b[0]) ? 2 : 1.2);
+      wrapFast(b, fontB, "b", RD.maxW, ind).forEach((l, i) => addLine(i ? l : "\u0002" + l));
+    }
+  }
+  if (pages.length > 1 && !pages[pages.length - 1].length) pages.pop();
+  return pages;
+}
+function readPageTex(lines, n, right){
+  return canvasTex(RD.w * 2, RD.h * 2, g => {
+    g.scale(2, 2);
+    g.fillStyle = "#f4e8cc"; g.fillRect(0, 0, RD.w, RD.h);
+    const sh = right ? g.createLinearGradient(0, 0, 60, 0) : g.createLinearGradient(RD.w, 0, RD.w - 60, 0);
+    sh.addColorStop(0, "rgba(90,60,30,.22)"); sh.addColorStop(1, "rgba(90,60,30,0)");
+    g.fillStyle = sh; g.fillRect(right ? 0 : RD.w - 60, 0, 60, RD.h);
+    if (!lines) return;
+    const fontB = BODY.replace("{s}", RD.size), fontH = SERIF.replace("{s}", 23);
+    g.textBaseline = "alphabetic";
+    lines.forEach((l, i) => {
+      const y = RD.top + i * RD.lh;
+      if (l[0] === "\u0001") { g.font = fontH; g.fillStyle = C.madder; g.textAlign = "center"; g.fillText(l.slice(1), RD.w / 2, y); }
+      else { g.font = fontB; g.fillStyle = "#3a2418"; g.textAlign = "left";
+        if (l[0] === "\u0002") g.fillText(l.slice(1), RD.x + RD.size * (isCJKch(l[1] || "") ? 2 : 1.2), y); else g.fillText(l, RD.x, y); }
+    });
+    g.font = BODY.replace("{s}", 15); g.fillStyle = "#8a7560"; g.textAlign = "center"; g.fillText(String(n), RD.w / 2, RD.h - 34);
+  });
+}
+const spreads = id => Math.ceil((texts.get(id)?.length || 0) / 2);
+const spreadOf = id => Math.min(Math.max(0, pos[id] | 0), Math.max(0, spreads(id) - 1));
+isReading = () => !!current && tab === "read" && texts.has(current.id);
+pageLabel = () => { if (!isReading()) return ""; const n = texts.get(current.id).length, s = spreadOf(current.id); return `${Math.min(n, s * 2 + 2)} / ${n}`; };
+const spreadTex = (id, s) => { const p = texts.get(id); return [readPageTex(p[s * 2], s * 2 + 1, false), readPageTex(p[s * 2 + 1], s * 2 + 2, true)]; };
+const setMap = (m, tx) => { m.material.map = tx; m.material.needsUpdate = true; };
+let flip = null; // {dir, t, L, R, oldL, oldR}
+function endFlip(){
+  if (!flip) return;
+  setMap(leftPage, flip.L); setMap(rightPage, flip.R);
+  flip.oldL?.dispose(); flip.oldR?.dispose();
+  flipG.visible = false; flip = null;
+}
+function stepFlip(dt){
+  if (!flip) return;
+  flip.t = Math.min(1, flip.t + dt / (reduce ? 0.01 : 0.5));
+  const p = ease(flip.t), a = flip.dir > 0 ? p : 1 - p;
+  flipG.visible = true;
+  flipG.rotation.y = -Math.PI * a;
+  flipG.position.z = 0.0075 + (-0.0055 - 0.0075) * a;
+  const shade = 1 - 0.22 * Math.sin(Math.PI * p);
+  flipFront.material.color.setScalar(shade); flipBack.material.color.setScalar(shade);
+  if (flip.t >= 1) endFlip();
+}
+/* draw the spread the reader is on; false when this book's text is not laid out yet */
+function drawReading(b, quiet){
+  if (!texts.has(b.id)) {
+    if (textIds.has(b.id) && EPUB) EPUB.get(b.id).then(tx => {
+      if (!tx) { textIds.delete(b.id); } else texts.set(b.id, layoutText(tx.blocks));
+      drawTools(); if (obState.book === b) drawOpenPages(b);
+    }).catch(() => {});
+    return false;
+  }
+  endFlip();
+  const s = spreadOf(b.id), [L, R] = spreadTex(b.id, s);
+  leftPage.material.map?.dispose(); rightPage.material.map?.dispose();
+  setMap(leftPage, L); setMap(rightPage, R);
+  /* web fonts for these characters may still be on their way: draw once more when they land */
+  if (!quiet && document.fonts?.load) {
+    const sample = (texts.get(b.id)[s * 2] || []).concat(texts.get(b.id)[s * 2 + 1] || []).join("");
+    const font = BODY.replace("{s}", RD.size);
+    if (!document.fonts.check(font, sample)) document.fonts.load(font, sample).then(() => { if (obState.book === b && isReading() && !flip && spreadOf(b.id) === s) drawReading(b, true); }).catch(() => {});
+  }
+  return true;
+}
+turn = dir => {
+  if (!isReading() || obState.t < 1) return;
+  endFlip();
+  const id = current.id, s = spreadOf(id), ns = s + dir;
+  if (ns < 0 || ns >= spreads(id)) return;
+  const [L, R] = spreadTex(id, ns);
+  flip = {dir, t:0, L, R, oldL:leftPage.material.map, oldR:rightPage.material.map};
+  if (dir > 0) { setMap(flipFront, flip.oldR); setMap(flipBack, L); setMap(rightPage, R); }
+  else { setMap(flipBack, flip.oldL); setMap(flipFront, R); setMap(leftPage, L); }
+  stepFlip(0);
+  pos[id] = ns; try { localStorage.setItem(POS_KEY, JSON.stringify(pos)); } catch {}
+  $("pg-n").textContent = pageLabel();
+};
 function drawOpenPages(b){
+  coverFace.material.color.set(b.color || C.madder); coverFace.material.needsUpdate = true;
+  obBoardMat.color.set(b.color || C.madder);
+  endFlip();
+  if (tab === "read" && drawReading(b)) return;
   const ink = "#3a2418", faint = "#8a7560", red = C.madder;
   /* left page: a title page with a small ornament */
   const L = pageTex((g, w, h) => {
@@ -928,7 +1113,13 @@ function drawOpenPages(b){
     g.textAlign = "center"; g.textBaseline = "alphabetic";
     g.fillStyle = faint; g.font = "italic " + BODY.replace("{s}", 22); g.fillText(t(TAB_LABEL[tab]), w / 2, 84);
     g.fillStyle = C.gold; g.fillRect(w / 2 - 26, 98, 52, 1.5);
-    if (!body.length) { g.fillStyle = faint; g.font = "italic " + BODY.replace("{s}", 28); g.fillText(t("blank"), w / 2, h / 2); return; }
+    if (!body.length || tab === "read") {
+      g.fillStyle = faint; g.font = "italic " + BODY.replace("{s}", 28);
+      const msg = tab !== "read" ? t("blank") : textIds.has(b.id) ? t("loading") : t("noText");
+      const ml = wrapLines(g, msg, maxW); ml.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (ml.length - 1) / 2) * 38));
+      if (tab === "read" && !textIds.has(b.id) && EPUB) { g.font = BODY.replace("{s}", 20); wrapLines(g, t("noTextHint"), maxW).forEach((l, i) => g.fillText(l, w / 2, h / 2 + ml.length * 19 + 44 + i * 29)); }
+      return;
+    }
     /* pick the largest type that lets everything fit, then set it */
     const gapOf = size => isQuotes ? size * 1.9 : size * 0.75;
     const lay = size => { g.font = BODY.replace("{s}", size); const paras = body.map(p => wrapLines(g, p, maxW)); const lh = Math.round(size * 1.48);
@@ -947,8 +1138,6 @@ function drawOpenPages(b){
     });
   });
   for (const [m, tx] of [[leftPage, L], [rightPage, R]]) { m.material.map?.dispose(); m.material.map = tx; m.material.needsUpdate = true; }
-  coverFace.material.color.set(b.color || C.madder); coverFace.material.needsUpdate = true;
-  obBoardMat.color.set(b.color || C.madder);
 }
 /* clicking a book: the book itself leaves the shelf, turns its cover to you, then opens */
 const FLY = 0.45; // share of the timeline spent flying; the rest opens the cover
@@ -968,6 +1157,7 @@ function showOpenBook(b){
 onCurrent = () => showOpenBook(current);
 relabelOpen = () => { if (obState.book) drawOpenPages(obState.book); };
 const camDir = new T.Vector3(), camUp = new T.Vector3(), camRight = new T.Vector3();
+let readK = 0;
 const flyQ = new T.Quaternion(), turnQ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2);
 const flyFrom = new T.Vector3(), flyTo = new T.Vector3(), flyStartQ = new T.Quaternion();
 const ease = x => x * x * (3 - 2 * x);
@@ -978,11 +1168,16 @@ function placeOpenBook(dt){
   if (!o.book) return;
   /* where the opened book rests: a fixed size on screen, a little left of centre so the card stays clear */
   const tan = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
-  const d = Math.max(1.9, (PW * 2 * 1.25) / (2 * tan * camera.aspect), (PH * 1.35) / (2 * tan));
+  /* reading brings the book closer until its pages fill the screen */
+  readK += ((isReading() ? 1 : 0) - readK) * Math.min(1, dt * 5);
+  const rk = ease(Math.min(1, Math.max(0, readK)));
+  const dShow = Math.max(1.9, (PW * 2 * 1.25) / (2 * tan * camera.aspect), (PH * 1.35) / (2 * tan));
+  const dRead = Math.max((PW * 2 * 1.05) / (2 * tan * camera.aspect), (PH * 1.17) / (2 * tan));
+  const d = dShow + (dRead - dShow) * rk;
   camera.getWorldDirection(camDir);
   camUp.set(0, 1, 0).applyQuaternion(camera.quaternion); camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
-  const shift = camera.aspect > 1.2 ? -0.12 * d * tan * camera.aspect : 0;
-  openBk.position.copy(camera.position).addScaledVector(camDir, d).addScaledVector(camRight, shift).addScaledVector(camUp, -0.04 * d * tan);
+  const shift = (camera.aspect > 1.2 ? -0.12 * d * tan * camera.aspect : 0) * (1 - rk);
+  openBk.position.copy(camera.position).addScaledVector(camDir, d).addScaledVector(camRight, shift).addScaledVector(camUp, (-0.04 + 0.1 * rk) * d * tan);
   openBk.quaternion.copy(camera.quaternion);
   openBk.scale.setScalar(1);
   const g = o.g;
@@ -1005,6 +1200,7 @@ function placeOpenBook(dt){
   openBk.visible = true;
   const open = g ? Math.min(1, Math.max(0, (o.t - FLY) / (1 - FLY))) : o.t;
   hinge.rotation.y = -Math.PI * ease(open);
+  stepFlip(dt);
 }
 
 /* ---------- layout, picking ---------- */
@@ -1046,7 +1242,15 @@ function setRay(){
   ndc.set(pointer.x / roomEl.clientWidth * 2 - 1, -(pointer.y / roomEl.clientHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
 }
+/* which page of the open book is under the pointer, if any */
+function hitOpen(){
+  if (!obState.book || !openBk.visible) return null;
+  setRay();
+  const h = ray.intersectObject(openBk, true)[0];
+  return h ? (openBk.worldToLocal(h.point.clone()).x >= 0 ? "right" : "left") : null;
+}
 function pick3D(){
+  if (hitOpen()) return null;
   setRay();
   const hits = ray.intersectObjects([...items, matchbox], true);
   for (const h of hits) {
@@ -1205,6 +1409,8 @@ canvas.addEventListener("pointerdown", e => {
   if (e.button > 0) return;
   localPointer(e);
   if (state === "idle") {
+    const side = hitOpen();
+    if (side) { clearPress(); press = {g:null, side, cx:e.clientX, cy:e.clientY, moved:false, dragging:false}; return; }
     const obj = pick3D();
     if (obj === matchbox) { outRecently = false; setState("holding"); placeMatch(); lastPX = null; e.preventDefault(); return; }
     if (obj && (obj.userData.book || obj.userData.prop)) {
@@ -1228,12 +1434,24 @@ canvas.addEventListener("pointerup", e => {
   if (p.dragging) { endDrag(false); localPointer(e); setHover(pick3D()); return; }
   if (p.moved) return;
   if (p.g?.userData.book) openBook(p.g.userData.book);
+  else if (p.side) { if (isReading()) turn(p.side === "right" ? 1 : -1); }
   else if (!p.g) closeBook();
 });
+let wheelAt = 0;
+canvas.addEventListener("wheel", e => {
+  if (!isReading()) return;
+  e.preventDefault();
+  const now = performance.now(); if (now - wheelAt < 260 || Math.abs(e.deltaY) < 4) return;
+  wheelAt = now; turn(e.deltaY > 0 ? 1 : -1);
+}, {passive:false});
 canvas.addEventListener("pointercancel", () => { if (press?.dragging) endDrag(true); clearPress(); });
 canvas.addEventListener("contextmenu", e => { if (press || dragging) e.preventDefault(); });
 canvas.addEventListener("touchmove", e => { if (dragging || (press && press.g)) e.preventDefault(); }, {passive:false});
 window.addEventListener("keydown", e => {
+  if (isReading() && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const dir = {ArrowRight:1, PageDown:1, " ":1, ArrowLeft:-1, PageUp:-1}[e.key];
+    if (dir && !(e.key === " " && e.target.closest?.("button,a,input"))) { e.preventDefault(); turn(dir); return; }
+  }
   if (e.key !== "Escape") return;
   if (dragging) { clearPress(); endDrag(true); return; }
   if (state === "lit") extinguish(false); else if (state === "holding") setState("idle"); else closeBook();
