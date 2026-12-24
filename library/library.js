@@ -553,15 +553,27 @@ const hasCJK = s => /[぀-ヿ㐀-鿿]/.test(s);
 const lum = hex => { const c = new T.Color(hex); return 0.3 * c.r + 0.59 * c.g + 0.11 * c.b; };
 const SERIF = '700 {s}px "Cormorant Garamond", "Noto Serif SC", "Songti SC", STSong, "SimSun", Georgia, serif';
 const spineCache = new Map();
+/* spine type has one fixed size, large enough to read from across the room; a book is as thick as its title needs */
+const CJK_SIZE = 0.05, LATIN_SIZE = 0.04, BAND_IN = 0.034;
+/* Latin titles on spines use the sturdier Noto Serif letters: Cormorant is too fine at this size */
+const SPINE_LATIN = '700 {s}px "Noto Serif SC", "Noto Serif", Georgia, "Times New Roman", serif';
+const titleRoom = h => h - 2 * (BAND_IN + 0.012) - 0.02; // height left for the title between the bands
+const spineCols = (title, h) => {
+  const room = titleRoom(h);
+  if (hasCJK(title)) return Math.ceil([...title.replace(/[，,：:·]/g, "")].length / Math.max(1, Math.floor(room / (CJK_SIZE * 1.04))));
+  return Math.ceil(title.length * 0.6 * LATIN_SIZE * 1.15 / room);
+};
 const bookDims = b => {
-  const w = Math.max(0.09, Math.min(0.14, (b.thick || 44) / 400));
-  const h = 0.42 * Math.max(0.72, Math.min(1, b.height || 0.9));
+  const h = 0.44 * Math.max(0.93, Math.min(1, b.height || 0.9)); // close in height, so every spine has room for long words
+  const titles = typeof b.title === "string" ? [b.title] : Object.values(b.title || {});
+  const need = Math.max(0, ...titles.map(t => { const n = spineCols(t, h); return n * (hasCJK(t) ? CJK_SIZE * 1.06 : LATIN_SIZE * 1.1) + 0.034; }));
+  const w = Math.min(0.26, Math.max(0.11, Math.min(0.15, (b.thick || 44) / 360), need));
   return {w, h, d:0.27};
 };
-const bandYs = h => [h / 2 - 0.025, h / 2 - 0.05, -(h / 2 - 0.05), -(h / 2 - 0.025)];
+const bandYs = h => [h / 2 - 0.016, h / 2 - BAND_IN, -(h / 2 - BAND_IN), -(h / 2 - 0.016)];
 /* spine lettering is drawn at a fixed world size: the canvas matches each spine's real proportions,
    so every title uses the same type size and nothing is stretched */
-const PPU = 1100, CJK_SIZE = 0.03, LATIN_SIZE = 0.026;
+const PPU = 1100;
 function spineTexture(b){
   const title = pick(b.title), key = b.id + "|" + title;
   if (spineCache.has(key)) return spineCache.get(key);
@@ -570,20 +582,17 @@ function spineTexture(b){
   const toY = y => (h / 2 - y) * PPU;
   const light = lum(b.color || C.madder) > 0.5;
   const gilt = light ? "#5a3420" : C.goldLight;
+  const inkCol = light ? "#1c0e06" : "#fff4d8"; // the title itself: as much contrast as the cover allows
   const tx = canvasTex(W, H, (g) => {
     g.fillStyle = b.color || C.madder; g.fillRect(0, 0, W, H);
     g.fillStyle = gilt;
-    for (const y of bandYs(h)) { const py = toY(y); g.fillRect(0, py - px(0.0115), W, 2.5); g.fillRect(0, py + px(0.0095), W, 2.5); }
-    for (const y of [h / 2 - 0.0375, -(h / 2 - 0.0375)]) {
-      const py = toY(y); g.beginPath(); g.moveTo(W / 2, py - 6); g.lineTo(W / 2 + 6, py); g.lineTo(W / 2, py + 6); g.lineTo(W / 2 - 6, py); g.fill();
-    }
-    /* title label between the bands */
-    const top = toY(h / 2 - 0.05) + px(0.014), bot = toY(-(h / 2 - 0.05)) - px(0.014);
-    const m = Math.max(5, Math.round(W * 0.07));
-    g.fillStyle = light ? "rgba(122,74,44,.22)" : "rgba(20,10,5,.32)"; g.fillRect(m, top, W - 2 * m, bot - top);
-    g.strokeStyle = gilt; g.lineWidth = 2; g.strokeRect(m + 4, top + 4, W - 2 * m - 8, bot - top - 8);
-    g.fillStyle = gilt; g.textAlign = "center"; g.textBaseline = "middle";
-    const innerW = W - 2 * m - 12, innerTop = top + 10, avail = bot - top - 20;
+    for (const y of bandYs(h)) { const py = toY(y); g.fillRect(0, py - px(0.008), W, 2.5); g.fillRect(0, py + px(0.007), W, 2.5); }
+    /* title label between the bands: a calm darker panel so the letters stand out */
+    const top = toY(h / 2 - BAND_IN) + px(0.012), bot = toY(-(h / 2 - BAND_IN)) - px(0.012);
+    const m = Math.max(4, Math.round(W * 0.04));
+    g.fillStyle = light ? "rgba(255,250,235,.38)" : "rgba(12,6,3,.46)"; g.fillRect(m, top, W - 2 * m, bot - top);
+    g.fillStyle = inkCol; g.textAlign = "center"; g.textBaseline = "middle";
+    const innerW = W - 2 * m - 8, innerTop = top + px(0.01), avail = bot - top - px(0.02);
     if (hasCJK(title)) {
       const S = px(CJK_SIZE), step = S * 1.04;
       g.font = SERIF.replace("{s}", Math.round(S));
@@ -601,7 +610,7 @@ function spineTexture(b){
       });
     } else {
       const S = px(LATIN_SIZE), lh = S * 1.1;
-      g.font = SERIF.replace("{s}", Math.round(S));
+      g.font = SPINE_LATIN.replace("{s}", Math.round(S));
       const maxLines = Math.max(1, Math.floor(innerW / lh));
       const words = title.split(/\s+/), lines = [];
       let line = "";
@@ -621,6 +630,33 @@ function spineTexture(b){
 }
 const pageMat = toon(C.vellum);
 const bookGroups = [];
+/* front cover: the title set large inside a gilt frame, in the cover's own proportions */
+const coverCache = new Map();
+function coverTexture(b, wu, hu){
+  const key = b.id + "|" + lang + "|" + wu.toFixed(3) + "x" + hu.toFixed(3);
+  if (coverCache.has(key)) return coverCache.get(key);
+  const H = 900, W = Math.round(H * wu / hu);
+  const light = lum(b.color || C.madder) > 0.5;
+  const gilt = light ? "#5a3420" : C.goldLight, inkCol = light ? "#1c0e06" : "#fff4d8";
+  const tx = canvasTex(W, H, g => {
+    g.fillStyle = b.color || C.madder; g.fillRect(0, 0, W, H);
+    g.strokeStyle = gilt; g.lineWidth = 5; g.strokeRect(34, 34, W - 68, H - 68);
+    g.lineWidth = 2; g.strokeRect(48, 48, W - 96, H - 96);
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const title = pick(b.title), maxW = W - 150;
+    let size = hasCJK(title) ? 96 : 78, lines;
+    for (;; size -= 6) { g.font = SERIF.replace("{s}", size); lines = wrapLines(g, title, maxW); if (size <= 42 || (lines.length * size * 1.25 <= H * 0.42 && lines.every(l => g.measureText(l).width <= maxW))) break; }
+    const lh = size * 1.25, cy = H * 0.36;
+    g.fillStyle = inkCol; lines.forEach((l, i) => g.fillText(l, W / 2, cy + (i - (lines.length - 1) / 2) * lh));
+    let y = cy + lines.length * lh / 2 + 34;
+    const orig = b.original && b.original !== title ? b.original : "";
+    if (orig) { g.font = "italic " + BODY.replace("{s}", 34); g.fillStyle = gilt; wrapLines(g, orig, maxW).slice(0, 2).forEach(l => { g.fillText(l, W / 2, y); y += 42; }); }
+    g.fillStyle = gilt; g.fillRect(W / 2 - 60, y + 14, 120, 3);
+    g.beginPath(); g.moveTo(W / 2, y + 3); g.lineTo(W / 2 + 13, y + 15); g.lineTo(W / 2, y + 28); g.lineTo(W / 2 - 13, y + 15); g.fill();
+    g.fillStyle = inkCol; g.font = BODY.replace("{s}", 44); g.fillText(pick(b.author), W / 2, H - 130);
+  });
+  coverCache.set(key, tx); return tx;
+}
 function makeBook(b){
   const {w, h, d} = bookDims(b);
   const g = new T.Group();
@@ -632,12 +668,18 @@ function makeBook(b){
   const bt = 0.007;
   ol(add(new T.BoxGeometry(w - 2 * bt, h - 0.016, d - 0.02), pageMat, 0, 0, -0.01, g), 0.004);
   for (const s of [-1, 1]) ol(add(new T.BoxGeometry(bt, h, d), board, s * (w / 2 - bt / 2), 0, 0, g), 0.004);
-  const sp = add(new T.CylinderGeometry(w / 2, w / 2, h, 18, 1, false, -Math.PI / 2, Math.PI), spineMat, 0, 0, d / 2 - 0.004, g);
+  const spGeo = new T.CylinderGeometry(w / 2, w / 2, h, 18, 1, false, -Math.PI / 2, Math.PI);
+  /* map the label straight across the rounded spine, so letters near its edges are not squeezed */
+  { const p = spGeo.attributes.position, uv = spGeo.attributes.uv; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) <= h / 2 + 1e-6 && uv.getX(i) >= 0 && uv.getX(i) <= 1) uv.setX(i, 0.5 + p.getX(i) / w); uv.needsUpdate = true; }
+  const sp = add(spGeo, spineMat, 0, 0, d / 2 - 0.004, g);
   sp.scale.z = 0.42; ol(sp, 0.005);
   for (const y of bandYs(h)) { const r = add(new T.CylinderGeometry(w / 2 + 0.003, w / 2 + 0.003, 0.012, 18, 1, false, -Math.PI / 2, Math.PI), band, 0, y, d / 2 - 0.004, g); r.scale.z = 0.5; ol(r, 0.003); }
   /* books still to read carry a paper slip */
   if (b.status === "toread") { const slip = add(new T.BoxGeometry(Math.min(0.03, w - 0.02), 0.07, 0.003), C.cream, 0, h / 2 - 0.01, 0.06, g); ol(slip, 0.003); }
-  g.userData = {book:b, w, h, d, target:new T.Vector3(), lift:0, press:0, mats:[board, band], spineMat};
+  /* the front cover faces the neighbouring book on the shelf; its title is drawn when the book is first taken out */
+  const cover = add(new T.PlaneGeometry(d - 0.004, h - 0.004), new T.MeshBasicMaterial({color:col}), w / 2 + 0.0008, 0, 0, g);
+  cover.rotation.y = Math.PI / 2; cover.raycast = noPick;
+  g.userData = {book:b, w, h, d, target:new T.Vector3(), lift:0, press:0, mats:[board, band], spineMat, cover};
   shelf.add(g); bookGroups.push(g);
   return g;
 }
@@ -702,10 +744,11 @@ const fits = (cell, g) => used(cell, g) + g.userData.w + PAD * 2 <= cell.x1 - ce
 function defaultLayout(){
   cells.forEach(c => c.items = []);
   const perCell = Math.max(1, Math.ceil(bookGroups.length / 7));
-  let bi = 0;
-  for (const ci of ORDER) for (let k = 0; k < perCell && bi < bookGroups.length; k++) cells[ci].items.push(bookGroups[bi++]);
   cells.forEach((c, ci) => c.items.push(propGroups[ci]));
-  for (; bi < bookGroups.length; bi++) { const c = cells.find(c => fits(c, bookGroups[bi])) || cells[0]; c.items.splice(c.items.length - 1, 0, bookGroups[bi]); }
+  /* books keep their order and fill the cells in turn, as many as each one really has room for */
+  let bi = 0;
+  for (const ci of ORDER) for (let k = 0; k < perCell && bi < bookGroups.length && fits(cells[ci], bookGroups[bi]); k++) cells[ci].items.splice(cells[ci].items.length - 1, 0, bookGroups[bi++]);
+  for (; bi < bookGroups.length; bi++) { const c = ORDER.map(i => cells[i]).find(c => fits(c, bookGroups[bi])) || cells[0]; c.items.splice(c.items.length - 1, 0, bookGroups[bi]); }
 }
 function loadLayout(){
   let saved = null;
@@ -1096,8 +1139,10 @@ turn = dir => {
   $("pg-n").textContent = pageLabel();
 };
 function drawOpenPages(b){
-  coverFace.material.color.set(b.color || C.madder); coverFace.material.needsUpdate = true;
+  coverFace.material.color.set("#ffffff"); coverFace.material.map = coverTexture(b, PW + 0.02, PH + 0.02); coverFace.material.needsUpdate = true;
   obBoardMat.color.set(b.color || C.madder);
+  const bg = groupOf(b);
+  if (bg) { const cm = bg.userData.cover.material; cm.color.set("#ffffff"); cm.map = coverTexture(b, bg.userData.d, bg.userData.h); cm.needsUpdate = true; }
   endFlip();
   if (tab === "read" && drawReading(b)) return;
   const ink = "#3a2418", faint = "#8a7560", red = C.madder;
@@ -1226,10 +1271,10 @@ function fit(){
   const aspect = w / h; camera.aspect = aspect;
   const tan = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
   /* straight in front of the bookcase, so every spine reads head-on */
-  const x0 = -3.4, x1 = -0.6, y0 = -0.1, y1 = 3.12;
+  const x0 = -3.3, x1 = -0.7, y0 = 0, y1 = 3.1;
   const halfW = (x1 - x0) / 2, halfH = (y1 - y0) / 2;
   const look = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0);
-  const dist = Math.max(halfW / (tan * aspect), halfH / tan) * 1.02;
+  const dist = Math.max(halfW / (tan * aspect), halfH / tan);
   camera.position.set(look.x, look.y + 0.08, dist);
   camera.lookAt(look);
   camera.updateProjectionMatrix();
